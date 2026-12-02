@@ -178,6 +178,18 @@ h2,.bigt{font-weight:800!important;letter-spacing:-.5px}
 nav button[aria-selected="true"]{background:linear-gradient(135deg,color-mix(in srgb,var(--tab) 55%,#fff),var(--tab))!important;color:#fff!important;box-shadow:0 4px 12px color-mix(in srgb,var(--tab) 40%,transparent)}
 #toast{bottom:104px!important;border-radius:99px}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body{background:linear-gradient(180deg,#1B1613,#2A1D15) fixed!important}:root:not([data-theme="light"]) .pill,:root:not([data-theme="light"]) .b:not(.main){background:color-mix(in srgb,var(--tab) 18%,#262019)!important;color:var(--ink)}:root:not([data-theme="light"]) .search{background:var(--surface)!important;color:var(--ink)}}
+
+/* --- en-tête jeune --- */
+.bigt{position:relative;overflow:hidden;display:flex!important;align-items:center;gap:14px;text-align:left!important;margin:0 -18px 8px!important;padding:calc(22px + env(safe-area-inset-top,0px)) 20px 24px!important;border:0!important;border-radius:0 0 30px 30px;color:#fff!important;
+ background:radial-gradient(circle at 88% 18%,rgba(255,255,255,.28) 0 38px,transparent 39px),radial-gradient(circle at 72% 105%,rgba(255,255,255,.18) 0 56px,transparent 57px),radial-gradient(circle at 100% 70%,rgba(255,214,120,.35) 0 22px,transparent 23px),linear-gradient(135deg,color-mix(in srgb,var(--tab) 50%,#FFC98F) 0%,var(--tab) 70%)!important;
+ box-shadow:0 10px 24px color-mix(in srgb,var(--tab) 35%,transparent)}
+.bigt::after{display:none!important}
+.bigt img{width:62px;height:62px;border-radius:50%;flex:0 0 auto;box-shadow:0 4px 12px rgba(0,0,0,.18);border:3px solid rgba(255,255,255,.9);background:#FFF6E9}
+.bigt .bt{display:flex;flex-direction:column;line-height:1.05}
+.bigt .bt1{font:600 15px Poppins,sans-serif;opacity:.92;letter-spacing:.3px}
+.bigt .bt2{font:800 30px Poppins,sans-serif;letter-spacing:-.6px}
+.bigt .bt3{font:500 13px "DM Sans",sans-serif;opacity:.85;margin-top:4px}
+@media (min-width:820px){.bigt{margin:14px 0 8px!important;border-radius:30px}}
 </style>
 <nav role="tablist" aria-label="Rubriques" id="tabs"></nav>
 <div class="wrap">
@@ -397,7 +409,7 @@ document.getElementById("note").hidden=!STATE.exemple;
 renderAbout();
 function show(id,push,keep){
  const isEv=/^ev-/.test(id);if(!isEv&&!views[id]) id="accueil"; cur=id;
- main.innerHTML=`<section>${id==='accueil'?'':'<div class="bigt">Foyer culturel de Jozerand</div>'}${isEv?evPage(id.slice(3)):views[id]()}</section>`;
+ main.innerHTML=`<section>${id==='accueil'?'':'<div class="bigt"><img src="icone-192.png" alt=""><span class="bt"><span class="bt1">Foyer culturel</span><span class="bt2">de Jozerand</span><span class="bt3">5bis Route de Saint-Agoulin · Jozerand</span></span></div>'}${isEv?evPage(id.slice(3)):views[id]()}</section>`;
  {const sb=main.querySelector("section>.sub"),h2=main.querySelector("section>h2");if(sb&&h2&&(sb.compareDocumentPosition(h2)&Node.DOCUMENT_POSITION_FOLLOWING))h2.after(sb)}
  const tid=isEv?"evenements":id;document.body.dataset.tab=tid;document.querySelector("header").hidden=tid!=="accueil";if(tid==="accueil")requestAnimationFrame(()=>{const t=document.getElementById("abt"),b=document.getElementById("abtn");if(t&&b)b.hidden=t.classList.contains("open")?false:!(t.scrollHeight>t.clientHeight+1)});
  tabsEl.querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected",b.dataset.id===tid));
