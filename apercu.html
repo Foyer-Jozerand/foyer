@@ -409,7 +409,7 @@ document.getElementById("note").hidden=!STATE.exemple;
 renderAbout();
 function show(id,push,keep){
  const isEv=/^ev-/.test(id);if(!isEv&&!views[id]) id="accueil"; cur=id;
- main.innerHTML=`<section>${id==='accueil'?'':'<div class="bigt"><img src="icone-192.png" alt=""><span class="bt"><span class="bt1">Foyer culturel</span><span class="bt2">de Jozerand</span><span class="bt3">5bis Route de Saint-Agoulin · Jozerand</span></span></div>'}${isEv?evPage(id.slice(3)):views[id]()}</section>`;
+ main.innerHTML=`<section>${id==='accueil'?'':'<div class="bigt"><img src="icone-192.png" alt=""><span class="bt"><span class="bt1">Foyer culturel</span><span class="bt2">de Jozerand</span></span></div>'}${isEv?evPage(id.slice(3)):views[id]()}</section>`;
  {const sb=main.querySelector("section>.sub"),h2=main.querySelector("section>h2");if(sb&&h2&&(sb.compareDocumentPosition(h2)&Node.DOCUMENT_POSITION_FOLLOWING))h2.after(sb)}
  const tid=isEv?"evenements":id;document.body.dataset.tab=tid;document.querySelector("header").hidden=tid!=="accueil";if(tid==="accueil")requestAnimationFrame(()=>{const t=document.getElementById("abt"),b=document.getElementById("abtn");if(t&&b)b.hidden=t.classList.contains("open")?false:!(t.scrollHeight>t.clientHeight+1)});
  tabsEl.querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected",b.dataset.id===tid));
