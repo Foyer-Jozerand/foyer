@@ -589,7 +589,52 @@ show(location.hash.slice(1),false);
   if(u&&x&&await u.canEdit()){art=x;try{assets=await claude.use("assets")}catch(e){}ADMIN=true;drawAdm();renderAbout();show(cur,false,true)}
  }catch(e){}
 })();
+</script><script>
+(function(){
+const T=[["evenements","📅","Évènements","#B4541F"],["resa","🪑","Réserver du matériel","#17776B"],["reunions","📝","Réunions","#2D6CB5"],["contact","📞","Contacter","#2E7D32"]];
+window.accTiles=()=>`<h3 class="acc-h">Accès rapide</h3><div class="acc-tiles">${T.map(([id,i,l,c])=>`<button class="acc-tile" data-go="${id}" style="--c:${c}"><span class="ti">${i}</span><span>${l}</span></button>`).join("")}</div>`;
+window.accNext=()=>{const t=todayStr(),e=STATE.evenements.filter(x=>x.d>=t).sort((a,b)=>a.d.localeCompare(b.d))[0];return e||null};
+window.accBanner=()=>`<div class="bigt"><img src="icone-192.png" alt=""><img class="scr" src="titre-script.png" alt="Foyer culturel de Jozerand"></div>`;
+window.accCount=n=>n===0?"Aujourd’hui":n===1?"Demain":"Dans "+n+" jours";
+window.accDate=e=>{const[y,m,j]=e.d.split("-").map(Number);return new Date(y,m-1,j).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})};
+main.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(!g)return;if(g.dataset.go==="resa"){msub="reservation";show("materiel",true)}else show(g.dataset.go,true)});
+})();
 </script>
+<style>
+.wrap{display:flex;flex-direction:column}#adm{order:0}main{order:1}header{order:2}
+body[data-tab="accueil"] header .logo{display:none}
+body[data-tab="accueil"] header:not([hidden]){background:none!important;box-shadow:none!important;margin:4px 0 0!important;padding:0!important}
+.acc-h{font:700 19px Poppins,sans-serif!important;margin:22px 0 10px;color:var(--ink)}
+.acc-tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.acc-tile{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:16px;border:0;border-radius:22px;text-align:left;font:700 16px "DM Sans",sans-serif!important;color:#fff;cursor:pointer;min-height:104px;background:linear-gradient(140deg,color-mix(in srgb,var(--c) 60%,#FFD9B0),var(--c));box-shadow:0 8px 18px color-mix(in srgb,var(--c) 35%,transparent);transition:transform .12s}
+.acc-tile:active{transform:scale(.96)}
+.acc-tile .ti{font-size:28px;background:rgba(255,255,255,.25);border-radius:14px;width:46px;height:46px;display:flex;align-items:center;justify-content:center}
+body[data-tab="accueil"] .bigt{--tab:#B4541F}
+</style>
+<script>
+views.accueil=()=>{const e=accNext();let hero=`<p class="empty">Aucun évènement à venir pour le moment.</p>`;
+ if(e){const n=daysTo(e.d),img=e.affiche&&/^[0-9a-f]{32}$/i.test(e.affiche.id)?isrc(e.affiche.id):"";
+  hero=`<button class="hero" data-open="${esc(e.id)}" style="${img?`--img:url('${img}')`:""}"><span class="hero-chip">${accCount(n)}</span><span class="hero-txt"><small>Prochain évènement</small><b>${esc(e.titre)}</b><span>${esc(accDate(e))}${e.lieu?" · "+esc(e.lieu):""}</span><span class="hero-cta">Voir le détail ›</span></span></button>`}
+ return `<div class="welc"><div class="welc-logo"><img src="${document.querySelector("header .logo img").src}" alt="Logo du Foyer culturel de Jozerand"></div><p class="welc-hi">Bienvenue au Foyer 👋</p></div>`+hero+accTiles()};
+show(location.hash.slice(1)||"accueil",false,true);
+</script><style>
+.hero{position:relative;display:block;width:100%;height:430px;margin:16px 0 0;border:0;border-radius:28px;overflow:hidden;cursor:pointer;padding:0;text-align:left;background:#B4441A var(--img) center top/cover no-repeat;box-shadow:0 14px 30px rgba(80,25,5,.30)}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 28%,rgba(30,8,0,.78) 55%,rgba(30,8,0,.97) 78%)}
+.hero-chip{position:absolute;z-index:1;top:14px;right:14px;background:#FFC53D;color:#4A2800;font:800 15px Poppins,sans-serif;padding:8px 14px;border-radius:99px;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.hero-txt{position:absolute;z-index:1;left:18px;right:18px;bottom:18px;color:#fff;display:flex;flex-direction:column;gap:2px}
+.hero-txt small{font:600 12px "DM Sans",sans-serif;text-transform:uppercase;letter-spacing:2px;opacity:.85}
+.hero-txt b{font:800 28px/1.1 Poppins,sans-serif}
+.hero-txt span{font:500 15px "DM Sans",sans-serif;opacity:.92;text-transform:none}
+.hero:active{transform:scale(.98)}
+</style>
+<style>
+.welc{margin:0 -18px;padding:calc(26px + env(safe-area-inset-top,0px)) 22px 26px;border-radius:0 0 36px 36px;text-align:center;background:radial-gradient(circle at 12% 20%,#FFD9B0 0 70px,transparent 71px),radial-gradient(circle at 92% 80%,#FFC9A0 0 90px,transparent 91px),radial-gradient(circle at 80% 10%,#FFE7A8 0 40px,transparent 41px),linear-gradient(180deg,#FFF1E2,#FFE0C4)}
+.welc-logo{background:#fff;border-radius:26px;padding:8px;max-width:340px;margin:0 auto;box-shadow:0 12px 30px rgba(120,50,10,.22)}
+.welc-logo img{display:block;width:100%;border-radius:18px}
+.welc-hi{font:800 22px Poppins,sans-serif;color:#B4441A;margin:16px 0 0}
+@media (min-width:820px){.welc{margin:14px 0 0;border-radius:36px}}
+</style>
+<style>.hero{margin-top:-22px!important;position:relative;z-index:1}.hero-cta{margin-top:8px;align-self:flex-start;background:#fff;color:#B4441A!important;font:700 14px "DM Sans",sans-serif!important;padding:7px 14px;border-radius:99px;opacity:1!important}.welc{padding-bottom:40px!important}</style>
 
 
 
