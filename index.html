@@ -340,7 +340,7 @@ function sendResa(){
  const items=Object.keys(resa).map(i=>({m:STATE.materiel[+i],q:resa[i]})).filter(x=>x.m);
  if(!items.length){say("Choisissez au moins un matériel.");return}
  if(!resaF.nom.trim()){say("Indiquez votre nom.");return}
- const mail=(STATE.contact&&STATE.contact.mail)||"";
+ const mail="foyercultureljozerand@gmail.com"; /* adresse provisoire pendant la mise au point */
  const msg="Bonjour,\n\nJe souhaite réserver le matériel suivant :\n"+items.map(x=>"– "+x.q+" × "+x.m.nom).join("\n")+"\n\n"+(resaF.d1?"Du : "+longDate(resaF.d1)+"\n":"")+(resaF.d2?"Au : "+longDate(resaF.d2)+"\n":"")+"Nom : "+resaF.nom.trim()+"\n"+(resaF.tel.trim()?"Téléphone : "+resaF.tel.trim()+"\n":"")+(resaF.note.trim()?"\n"+resaF.note.trim()+"\n":"")+"\nMerci.";
  const bt="display:block;text-align:center;text-decoration:none;margin-top:8px";
  let h=`<h3>Envoyer ma demande</h3>`;
