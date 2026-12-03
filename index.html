@@ -656,7 +656,7 @@ const tabsEl=document.getElementById("tabs"),main=document.getElementById("main"
 tabsEl.innerHTML=TABS.map(t=>`<button role="tab" data-id="${t.id}"><span class="i" aria-hidden="true">${t.icon}</span>${t.label}</button>`).join("");
 document.getElementById("note").hidden=!STATE.exemple;
 renderAbout();
-const APP_VER="1.72 du 03/12/2026";
+const APP_VER="1.74 du 03/12/2026";
 function show(id,push,keep){
  const isEv=/^ev-/.test(id);if(!isEv&&!views[id]) id="accueil"; cur=id;
  main.innerHTML=`<section>${id==='accueil'?'':'<div class="bigt"><img src="icone-192.png" alt=""><img class="scr" src="titre-script.png" alt="Foyer culturel de Jozerand"><span class="bt"><span class="bt1">Foyer culturel</span><span class="bt2">de Jozerand</span></span></div>'}${isEv?evPage(id.slice(3)):views[id]()}<p class="appver">Appli du Foyer · version ${APP_VER}</p></section>`;
@@ -998,6 +998,25 @@ main.addEventListener("click",e=>{if(!e.target.closest("#idS"))return;const t=(d
    OS=OneSignal;
    try{OneSignal.Notifications.setDefaultUrl("https://foyer-jozerand.github.io/foyer/");OneSignal.Notifications.setDefaultTitle("Foyer culturel de Jozerand")}catch(e){}
    OneSignal.User.PushSubscription.addEventListener("change",paint);paint();setTimeout(ask,1200)}catch(e){console.log("OneSignal",e)}});
+})();
+</script>
+<style id="ptr-css">#ptr{white-space:nowrap;position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:9997;transform:translate(-50%,-70px);display:flex;align-items:center;gap:8px;background:#fff;color:#7a5a45;border-radius:99px;padding:8px 14px;box-shadow:0 6px 18px rgba(120,50,10,.18);font:600 13.5px "DM Sans",sans-serif;pointer-events:none;opacity:0;transition:opacity .15s}
+#ptr .pa{display:inline-block;transition:transform .2s;font-size:16px}#ptr.go .pa{transform:rotate(180deg)}
+#ptr.run .pa{animation:ptrspin .8s linear infinite}@keyframes ptrspin{to{transform:rotate(360deg)}}</style>
+<script id="ptr-js">
+(function(){if(window.claude)return;
+ try{if(/[?&]r=\d+/.test(location.search))history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
+ const el=document.createElement("div");el.id="ptr";el.innerHTML='<span class="pa">↓</span><span class="pt">Tirez pour actualiser</span>';document.body.appendChild(el);
+ const pa=el.querySelector(".pa"),pt=el.querySelector(".pt"),LIM=95;let y0=null,dy=0,busy=false;
+ const blocked=()=>{const d=document.getElementById("dlg");return (d&&d.open)||document.getElementById("nask")||document.getElementById("gate")||document.getElementById("viewer")&&document.getElementById("viewer").open};
+ const set=v=>{const k=Math.min(v*0.55,LIM);el.style.transition="none";el.style.transform=`translate(-50%,${k-60}px)`;el.style.opacity=Math.min(1,v/40);const go=v>LIM*1.5;el.classList.toggle("go",go);pt.textContent=go?"Relâchez pour actualiser":"Tirez pour actualiser"};
+ const reset=()=>{el.style.transition="transform .25s,opacity .25s";el.style.transform="translate(-50%,-70px)";el.style.opacity=0;el.classList.remove("go")};
+ window.addEventListener("touchstart",e=>{if(busy||e.touches.length!==1||window.scrollY>2||blocked()){y0=null;return}y0=e.touches[0].clientY;dy=0},{passive:true});
+ window.addEventListener("touchmove",e=>{if(y0===null)return;dy=e.touches[0].clientY-y0;if(dy<=0||window.scrollY>2){if(dy<=0)reset();return}set(dy)},{passive:true});
+ window.addEventListener("touchend",()=>{if(y0===null)return;y0=null;
+  if(dy>LIM*1.5){busy=true;el.classList.remove("go");el.classList.add("run");pa.textContent="↻";pt.textContent="Actualisation…";el.style.transform="translate(-50%,10px)";el.style.opacity=1;
+   setTimeout(()=>{location.replace(location.pathname+"?r="+Date.now()+location.hash)},250)}
+  else reset();dy=0},{passive:true});
 })();
 </script>
 </body></html>
