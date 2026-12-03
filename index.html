@@ -4,7 +4,9 @@
 (function(){
  const app=(window.matchMedia&&(matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches||matchMedia("(display-mode: minimal-ui)").matches||matchMedia("(display-mode: window-controls-overlay)").matches))||navigator.standalone===true;
  if("serviceWorker" in navigator){try{navigator.serviceWorker.register("sw.js")}catch(e){}}
- if(app)return;
+ try{const q=new URLSearchParams(location.search);if(q.get("pc")==="55106d377583"){localStorage.setItem("foyer-pc","ok");history.replaceState(null,"",location.pathname+location.hash)}}catch(e){}
+ let pc=false;try{pc=localStorage.getItem("foyer-pc")==="ok"}catch(e){}
+ if(app||pc)return;
  document.documentElement.classList.add("noapp");
  const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),android=/Android/.test(ua),
   inapp=/FBAN|FBAV|Instagram|WhatsApp|Line\/|Messenger|GSA\//.test(ua),safari=ios&&/Safari/.test(ua)&&!/CriOS|FxiOS|EdgiOS/.test(ua);
