@@ -884,6 +884,13 @@ main.addEventListener("click",e=>{if(!e.target.closest("#idS"))return;const t=(d
 #nask .nn{background:none;color:#8a7466;margin-top:6px;font-weight:600;font-size:14.5px}
 .nbell{display:flex;align-items:center;gap:8px;margin:22px auto 6px;border:1.5px solid #E9D6C6;background:#fff;color:#5a4334;border-radius:99px;padding:9px 16px;font:600 14px "DM Sans",sans-serif!important;cursor:pointer}
 .nbell.on{border-color:#2E7D32;color:#2E7D32;background:#EEF7EE}
+.nrow{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:22px 0 6px}.nrow .nbell{margin:0}
+.nhist{border:1.5px solid #E9D6C6;background:#fff;color:#5a4334;border-radius:99px;padding:9px 16px;font:600 14px "DM Sans",sans-serif!important;cursor:pointer}
+.nlist{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.nit{display:flex;gap:12px;align-items:flex-start;background:var(--surface,#fff);border-radius:18px;padding:14px;box-shadow:0 4px 14px rgba(120,50,10,.10)}
+.nit .nic{flex:0 0 42px;height:42px;border-radius:14px;background:#FBE9DA;display:flex;align-items:center;justify-content:center;font-size:21px}
+.nit b{display:block;font:700 15.5px Poppins,sans-serif;color:#2a1a10}.nit p{margin:3px 0 4px;font:14.5px "DM Sans",sans-serif;color:#4a3a2e;line-height:1.4}.nit small{font:600 12.5px "DM Sans",sans-serif;color:#A0806A}
+.nfoot{text-align:center;color:#A0806A;font-size:13px;margin-top:14px}
 @keyframes nfade{from{opacity:0}}@keyframes nup{from{transform:translateY(40px);opacity:0}}
 @keyframes nring{0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(14deg)}20%,40%{transform:rotate(-14deg)}}
 </style>
@@ -914,7 +921,21 @@ main.addEventListener("click",e=>{if(!e.target.closest("#idS"))return;const t=(d
   if(!OS){say("Notifications indisponibles pour le moment, réessayez dans un instant.");return}
   if(!OS.Notifications.isPushSupported()){say("Ce téléphone ne permet pas les notifications (iPhone : iOS 16.4 minimum).");return}
   on()?disable():enable()},true);
- const _a=views.accueil;views.accueil=()=>{setTimeout(paint,0);return _a()+'<button class="nbell" data-notif>🔕 Recevoir les notifications</button>'};
+ const _a=views.accueil;views.accueil=()=>{setTimeout(paint,0);return _a()+'<div class="nrow"><button class="nbell" data-notif>🔕 Recevoir les notifications</button><button class="nhist" data-go="notifs">📜 Dernières notifications</button></div>'};
+ const NCSV=["https://docs.google.com/spreadsheets/d/18FlqWC5_vt0F-bAPjVIOZaEGjhdbdBphGpI3ihACMmY/gviz/tq?tqx=out:csv&headers=1&sheet=Notifications","https://docs.google.com/spreadsheets/d/18FlqWC5_vt0F-bAPjVIOZaEGjhdbdBphGpI3ihACMmY/export?format=csv&gid=0"];
+ let NL=null,NT=0,NB=false;
+ const nIco=t=>/veille/i.test(t)?"⏰":/J-7/.test(t)?"⏳":/J-15/.test(t)?"📝":/nouvel/i.test(t)?"📅":/compte/i.test(t)?"📄":"📣";
+ const nDate=s=>{const m=String(s).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/);return m?new Date(+m[3],m[2]-1,+m[1],+(m[4]||0),+(m[5]||0)):null};
+ const nAgo=d=>{if(!d)return"";const t=new Date();t.setHours(0,0,0,0);const x=new Date(d);x.setHours(0,0,0,0);const n=Math.round((t-x)/864e5),hh=String(d.getHours()).padStart(2,"0")+"h"+String(d.getMinutes()).padStart(2,"0");return n<=0?"Aujourd’hui à "+hh:n===1?"Hier à "+hh:n<7?"Il y a "+n+" jours":d.getDate()+" "+MOIS[d.getMonth()]+(d.getFullYear()!==t.getFullYear()?" "+d.getFullYear():"")};
+ async function nLoad(){if(NB||(NL&&Date.now()-NT<60000))return;NB=true;
+  for(const u of NCSV){try{const r=await fetch(u+"&t="+Date.now(),{cache:"no-store"});if(!r.ok)continue;const R=csvRows(await r.text());const H=(R.shift()||[]).map(x=>x.trim().toLowerCase());
+    const c=k=>H.findIndex(h=>h.startsWith(k)),iD=c("date"),iT=c("titre"),iM=c("message"),iY=c("type"),iS=c("statut");
+    NL=R.filter(r=>(r[iS]||"").trim()==="Envoyée"&&(r[iM]||"").trim()).map(r=>({d:nDate(r[iD]),t:r[iT]||"Foyer de Jozerand",m:r[iM],y:r[iY]||""})).sort((a,b)=>(b.d||0)-(a.d||0)).slice(0,40);NT=Date.now();break}catch(e){}}
+  NB=false;if(cur==="notifs")show("notifs",false,true)}
+ views.notifs=()=>{nLoad();let h='<h2>🔔 Dernières notifications</h2>';
+  if(!NL)return h+'<p class="empty">Chargement…</p>';
+  if(!NL.length)return h+'<p class="empty">Aucune notification envoyée pour le moment.</p>';
+  return h+'<div class="nlist">'+NL.map(n=>`<div class="nit"><span class="nic">${nIco(n.y)}</span><div><b>${esc(String(n.t).replace(/^[^\p{L}\p{N}]+/u,""))}</b><p>${esc(n.m)}</p><small>${nAgo(n.d)}</small></div></div>`).join("")+'</div><p class="nfoot">Les 40 dernières notifications envoyées par le Foyer.</p>'};
  if(cur==="accueil")show("accueil",false,true);
  window.OneSignalDeferred=window.OneSignalDeferred||[];
  OneSignalDeferred.push(async function(OneSignal){
