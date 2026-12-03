@@ -256,6 +256,15 @@ header .about{background:rgba(255,255,255,.92)!important;border:0!important;box-
 body[data-tab="accueil"] .hero{margin-top:14px!important}
 @media (min-width:820px){.welc2{margin:14px 0 0;border-radius:30px}}
 #dlg .hist-txt{white-space:pre-line;line-height:1.55;color:var(--ink)}
+</style><style id="jov">
+@keyframes wave{0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(16deg)}20%,40%{transform:rotate(-8deg)}}
+@keyframes twk{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+.wave{display:inline-block;transform-origin:70% 80%;animation:wave 2.6s ease-in-out infinite}
+.jov1{display:flex;align-items:center;justify-content:center;gap:8px;margin:16px 0 2px}
+.jov1 b{white-space:nowrap;font:800 25px/1.1 Poppins,sans-serif;background:linear-gradient(90deg,#E0622A,#E8457C 50%,#17776B);-webkit-background-clip:text;background-clip:text;color:transparent}
+.jov1 .wave{font-size:26px}.jov1 .sp{font-size:18px;animation:twk 1.8s ease-in-out infinite}.jov1 .sp:last-child{animation-delay:.9s}
+.jov2{margin:16px auto 2px;max-width:340px;text-align:center;padding:12px 18px;border-radius:24px;background:linear-gradient(120deg,#FFB25C,#E8457C);color:#fff;box-shadow:0 8px 20px rgba(232,69,124,.28);transform:rotate(-1.5deg)}
+.jov2 b{display:block;font:800 23px/1.15 Poppins,sans-serif}.jov2 small{display:block;font:600 13px "DM Sans",sans-serif;opacity:.95;margin-top:3px}
 </style><nav role="tablist" aria-label="Rubriques" id="tabs"></nav>
 <div class="wrap">
   <header hidden="">
@@ -726,7 +735,7 @@ body[data-tab="accueil"] .bigt{--tab:#B4541F}
 views.accueil=()=>{const e=accNext();let hero=`<p class="empty">Aucun évènement à venir pour le moment.</p>`;
  if(e){const n=daysTo(e.d),img=e.affiche&&/^[0-9a-f]{32}$/i.test(e.affiche.id)?isrc(e.affiche.id):"";
   hero=`<button class="hero" data-open="${esc(e.id)}">${img?`<img class="hero-img" src="${img}" alt="Affiche : ${esc(e.titre)}">`:""}<span class="hero-chip">${accCount(n)}</span><span class="hero-txt"><small>Prochain évènement</small><b>${esc(e.titre)}</b><span>${esc(accDate(e))}${e.lieu?" · "+esc(e.lieu):""}</span><span class="hero-cta">Voir le détail ›</span></span></button>`}
- return `<div class="welc2"><img src="${document.querySelector("header .logo img").src}" alt="Logo du Foyer culturel de Jozerand">${(STATE.presentation&&STATE.presentation.texte)||ADMIN?`<button class="welc-hist" data-hist>📖 Histoire du Foyer</button>`:""}</div><p class="welc-hi" style="text-align:center;margin:14px 0 0">Bienvenue au Foyer 👋</p>`+hero+accTiles()};
+ return `<div class="welc2"><img src="${document.querySelector("header .logo img").src}" alt="Logo du Foyer culturel de Jozerand">${(STATE.presentation&&STATE.presentation.texte)||ADMIN?`<button class="welc-hist" data-hist>📖 Histoire du Foyer</button>`:""}</div><div class="jov1"><span class="sp">✨</span><b>Bienvenue au Foyer</b><span class="wave">👋</span><span class="sp">✨</span></div>`+hero+accTiles()};
 show(location.hash.slice(1)||"accueil",false,true);
 </script><script>
 const HEAD=()=>`<div class="welc2"><img src="${document.querySelector("header .logo img").src}" alt="Logo du Foyer culturel de Jozerand">${(STATE.presentation&&STATE.presentation.texte)||ADMIN?`<button class="welc-hist" data-hist>📖 Histoire du Foyer</button>`:""}</div>`;
@@ -739,7 +748,7 @@ const SH=(t,more)=>`<div class="sh"><h3>${t}</h3>${more?`<button class="sh-more"
 </style>
 <script>
 /* A — Magazine : vedette + carrousel horizontal + tuiles */
-views.accueil=()=>{const l=UP(),e=l[0];let h=HEAD()+`<p class="welc-hi" style="text-align:center;margin:14px 0 0">Bienvenue au Foyer 👋</p>`;
+views.accueil=()=>{const l=UP(),e=l[0];let h=HEAD()+`<div class="jov1"><span class="sp">✨</span><b>Bienvenue au Foyer</b><span class="wave">👋</span><span class="sp">✨</span></div>`;
  const I=[["evenements","📅","Agenda","#B4541F"],["resa","🪑","Matériel","#17776B"],["reunions","📝","Réunions","#2D6CB5"],["contact","📞","Contacts","#2E7D32"]];
  h+=`<div class="rond">${I.map(([id,i,t,c])=>`<button data-go="${id}" style="--c:${c}"><span>${i}</span>${t}</button>`).join("")}</div>`;
  if(e){const im=IMG(e);h+=`<button class="hero" data-open="${esc(e.id)}">${im?`<img class="hero-img" src="${im}" alt="">`:""}<span class="hero-chip">${accCount(daysTo(e.d))}</span><span class="hero-txt"><small>Prochain évènement</small><b>${esc(e.titre)}</b><span>${esc(accDate(e))}${e.lieu?" · "+esc(e.lieu):""}</span><span class="hero-cta">Voir le détail ›</span></span></button>`}
