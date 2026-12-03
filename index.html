@@ -295,14 +295,18 @@ function csvRows(t){const R=[];let r=[],f="",q=false;for(let i=0;i<t.length;i++)
 let _partsCache=null;
 async function partRows(){if(_partsCache&&Date.now()-_partsCache.t<60000)return _partsCache.rows;const r=await fetch(PART_CSV+"&t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const rows=csvRows(await r.text()).slice(1);_partsCache={t:Date.now(),rows};return rows}
 async function loadCounts(){
- try{const rows=await partRows();if(cur!=="evenements")return;
+ paintCounts([]);
+ try{const rows=await partRows();if(cur!=="evenements")return;paintCounts(rows)}catch(err){}
+}
+function paintCounts(rows){
+ {
   main.querySelectorAll(".evrow[data-open]").forEach(b=>{const e=STATE.evenements.find(x=>x.id===b.dataset.open);if(!e)return;
    const key=(e.titre+" ("+longDate(e.d)+")").trim(),m=rows.filter(x=>(x[0]||"").trim()===key&&(x[1]||"").trim());
    const n=m.reduce((s,x)=>s+(parseInt(x[2],10)||1),0)+(e.participants||[]).length;
    let s=b.querySelector(".pc");if(!s){s=document.createElement("span");s.className="pc";(b.querySelector(".date")||b).appendChild(s)}
    s.innerHTML=`<i>👥</i>${n}`;s.title=n+" participant"+(n>1?"s":"");
   });
- }catch(err){}
+ }
 }
 async function loadParts(id){
  const e=STATE.evenements.find(x=>x.id===id);if(!e)return;
