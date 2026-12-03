@@ -318,7 +318,7 @@ async function loadParts(id){
   const tot=rows.reduce((s,x)=>s+(parseInt(x[2],10)||1),0)+manual.length;
   const L=document.getElementById("plist"),B=main.querySelector("[data-part]");if(!L||!B)return;
   L.innerHTML=list.length?`<p class="meta" style="margin:0 0 6px">${list.length} inscription${list.length>1?"s":""} · ${tot} personne${tot>1?"s":""}</p><ul>${list.map(x=>`<li>${esc(x.n)}${x.p&&x.p!=="1"?` <span class="meta" style="display:inline">(${esc(x.p)} pers.)</span>`:""}</li>`).join("")}</ul>`:`<p class="empty">Aucune inscription pour le moment.</p>`;
-  const open=B.getAttribute("aria-expanded")==="true";B.textContent=(open?"Masquer":"Voir")+" les participants ("+list.length+")";
+  const open=B.getAttribute("aria-expanded")==="true";B.textContent=(open?"Masquer":"Voir")+" les participants ("+tot+")";
  }catch(err){}
 }
 function evPage(id){
