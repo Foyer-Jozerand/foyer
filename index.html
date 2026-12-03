@@ -613,6 +613,7 @@ function paintResa(){
  main.querySelectorAll("#mlist article[data-mi]").forEach(a=>{const m=STATE.materiel[+a.dataset.mi];if(!m)return;const n=now[m.nom]||0,f=next[m.nom]||0;
   let b=a.querySelector(".rb");
   if(!b){b=document.createElement("div");b.className="rb";const st=a.querySelector(".st");(st&&st.parentNode===a?st:a.querySelector(".row")).insertAdjacentElement("beforebegin",b)}
+  const st=a.querySelector(".st");if(st&&m.ok){const r=(+m.qte||0)-n;st.className="st "+(r<=0?"ko":"ok");st.textContent=r<=0?"Indisponible":n?"Disponible : "+r+" / "+m.qte:"Disponible"}
   b.innerHTML=`<span class="rb1${n?"":" z"}">📌 Réservé aujourd’hui : <b>${n}</b> / ${m.qte}</span><span class="rb2${f?"":" z"}">🗓️ ${f} réservé${f>1?"s":""} à venir</span>`;
  });
 }
