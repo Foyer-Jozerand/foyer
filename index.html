@@ -288,6 +288,23 @@ async function renderPdf(box){
 const rangeLabel=e=>{const f=d=>{const [y,m,j]=d.split("-").map(Number);return new Date(y,m-1,j).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})};return e.d2&&e.d2>e.d?"Du "+f(e.d)+" au "+f(e.d2):f(e.d)};
 const gcalUrl=e=>{const c=x=>x.replace(/-/g,""),l=(e.d2&&e.d2>e.d)?e.d2:e.d,[y,m,j]=l.split("-").map(Number),end=new Date(Date.UTC(y,m-1,j+1)).toISOString().slice(0,10).replace(/-/g,"");return "https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(e.titre)+"&dates="+c(e.d)+"/"+end+"&details="+encodeURIComponent((e.texte||"")+"\n\nFoyer culturel de Jozerand")+"&location="+encodeURIComponent(e.lieu||"")};
 const mailtoUrl=e=>{const c=STATE.contact||{};if(!c.mail)return "";return "mailto:"+c.mail+"?subject="+encodeURIComponent("Inscription : "+e.titre+" ("+longDate(e.d)+")")+"&body="+encodeURIComponent("Bonjour,\n\nJe souhaite m’inscrire à « "+e.titre+" ».\n\nNom :\nNombre de personnes :\n\nMerci.")};
+
+const PART_CSV="https://docs.google.com/spreadsheets/d/e/2PACX-1vTC5tRKZXfFL1M7qy7gtPe-rWExvKOzI4Uh1UggDqbfmBqaK2CW6t8chrAL8PzJnRyqzfi3vaPRoodQ/pub?gid=688819959&single=true&output=csv";
+function csvRows(t){const R=[];let r=[],f="",q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===","){r.push(f);f=""}else if(c==="\n"){r.push(f.replace(/\r$/,""));R.push(r);r=[];f=""}else f+=c}if(f||r.length){r.push(f.replace(/\r$/,""));R.push(r)}return R}
+async function loadParts(id){
+ const e=STATE.evenements.find(x=>x.id===id);if(!e)return;
+ const key=(e.titre+" ("+longDate(e.d)+")").trim();
+ try{const r=await fetch(PART_CSV+"&t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;
+  const rows=csvRows(await r.text()).slice(1).filter(x=>(x[0]||"").trim()===key&&(x[1]||"").trim());
+  if(cur!=="ev-"+id)return;
+  const manual=(e.participants||[]).map(n=>({n,p:""}));
+  const list=rows.map(x=>({n:x[1].trim(),p:(x[2]||"").trim()})).concat(manual);
+  const tot=rows.reduce((s,x)=>s+(parseInt(x[2],10)||1),0)+manual.length;
+  const L=document.getElementById("plist"),B=main.querySelector("[data-part]");if(!L||!B)return;
+  L.innerHTML=list.length?`<p class="meta" style="margin:0 0 6px">${list.length} inscription${list.length>1?"s":""} · ${tot} personne${tot>1?"s":""}</p><ul>${list.map(x=>`<li>${esc(x.n)}${x.p&&x.p!=="1"?` <span class="meta" style="display:inline">(${esc(x.p)} pers.)</span>`:""}</li>`).join("")}</ul>`:`<p class="empty">Aucune inscription pour le moment.</p>`;
+  const open=B.getAttribute("aria-expanded")==="true";B.textContent=(open?"Masquer":"Voir")+" les participants ("+list.length+")";
+ }catch(err){}
+}
 function evPage(id){
  const i=STATE.evenements.findIndex(x=>x.id===id),e=STATE.evenements[i];
  const back=`<button class="b back" data-back>← Retour à l’accueil</button>`;
@@ -448,6 +465,7 @@ function show(id,push,keep){
  const isEv=/^ev-/.test(id);if(!isEv&&!views[id]) id="accueil"; cur=id;
  main.innerHTML=`<section>${id==='accueil'?'':'<div class="bigt"><img src="icone-192.png" alt=""><img class="scr" src="titre-script.png" alt="Foyer culturel de Jozerand"><span class="bt"><span class="bt1">Foyer culturel</span><span class="bt2">de Jozerand</span></span></div>'}${isEv?evPage(id.slice(3)):views[id]()}</section>`;
  {const sb=main.querySelector("section>.sub"),h2=main.querySelector("section>h2");if(sb&&h2&&(sb.compareDocumentPosition(h2)&Node.DOCUMENT_POSITION_FOLLOWING))h2.after(sb)}
+ if(isEv)loadParts(id.slice(3));
  const tid=isEv?"evenements":id;document.body.dataset.tab=tid;document.querySelector("header").hidden=tid!=="accueil";if(tid==="accueil")requestAnimationFrame(()=>{const t=document.getElementById("abt"),b=document.getElementById("abtn");if(t&&b)b.hidden=t.classList.contains("open")?false:!(t.scrollHeight>t.clientHeight+1)});
  tabsEl.querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected",b.dataset.id===tid));
  if(id==="materiel"&&msub!=="reservation"){drawMateriel();document.getElementById("q").addEventListener("input",e=>drawMateriel(e.target.value));initDrag()}
