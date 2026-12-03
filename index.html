@@ -378,10 +378,9 @@ function sendResa(){
  const bt="display:block;text-align:center;text-decoration:none;margin-top:8px";
  const sig=JSON.stringify([items.map(x=>[x.m.nom,x.q]),resaF]);let ok=false;
  if(sendResa.last!==sig){try{const fd=new URLSearchParams({"entry.109140094":resaF.nom.trim(),"entry.1463253595":resaF.tel.trim(),"entry.1507468009":(resaF.mail||"").trim(),"entry.498254677":resaF.d1?longDate(resaF.d1):"","entry.1575024104":resaF.d2?longDate(resaF.d2):"","entry.27777667":items.map(x=>x.q+" × "+x.m.nom).join(" ; "),"entry.822317802":resaF.note.trim()});fetch("https://docs.google.com/forms/d/e/1FAIpQLScB7SqLWLHAzDIMXOq7bIPDLwZ1TsDgTtCq888h_y2T1Jfi8g/formResponse",{method:"POST",mode:"no-cors",body:fd}).catch(()=>{});sendResa.last=sig;ok=true}catch(e){}}else ok=true;
- let h=`<h3>Envoyer ma demande</h3>`+(ok?`<p style="background:#E7F5EE;color:#1E6B45;border-radius:12px;padding:10px 12px;font-weight:700">✓ Votre demande est enregistrée.</p>`:"");
- if(mail)h+=`<p>Pour prévenir le bureau, envoyez aussi ce message.</p><a class="b main" href="mailto:${esc(mail)}?subject=${encodeURIComponent("Réservation de matériel")}&body=${encodeURIComponent(msg)}" style="${bt}">Ouvrir ma messagerie</a>`+cpField("Adresse mail",mail)+cpField("Message à envoyer",msg,10);
- else h+=`<p>Aucune adresse mail n’est renseignée. Copiez votre demande et transmettez-la au bureau.</p>`+cpField("Message à envoyer",msg,10);
- dlg.innerHTML=h+`<div class="acts"><button class="b" id="no">Fermer</button></div>`;dlg.showModal();dlg.querySelector("#no").onclick=()=>dlg.close();
+ let h=`<h3>Demande envoyée</h3>`+(ok?`<p style="background:#E7F5EE;color:#1E6B45;border-radius:12px;padding:10px 12px;font-weight:700">✓ Votre demande est enregistrée.</p>`:"");
+ h+=`<p><b>Récapitulatif :</b></p><ul>${items.map(x=>`<li>${x.q} × ${esc(x.m.nom)}</li>`).join("")}</ul><p class="meta">${resaF.d1?"Du "+esc(longDate(resaF.d1)):""}${resaF.d2?" au "+esc(longDate(resaF.d2)):""}</p><p>Le bureau a été prévenu. Vous recevrez un mail à l’adresse <b>${esc((resaF.mail||"").trim())}</b> dès que votre réservation sera validée.</p>`;
+ dlg.innerHTML=h+`<div class="acts"><button class="b main" id="no">Fermer</button></div>`;dlg.showModal();dlg.querySelector("#no").onclick=()=>{dlg.close();if(ok){resa={};resaF.note="";show("materiel",false)}};
 }
 function cpField(label,val,rows){
  const id="c"+Math.random().toString(36).slice(2,7);
