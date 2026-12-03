@@ -873,4 +873,56 @@ main.addEventListener("click",e=>{if(!e.target.closest("#idS"))return;const t=(d
 
 
 
+<style id="notif-css">
+#nask{position:fixed;inset:0;z-index:9998;background:rgba(40,20,10,.45);display:flex;align-items:flex-end;justify-content:center;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));animation:nfade .25s}
+#nask .nb{background:#fff;border-radius:26px;max-width:420px;width:100%;padding:26px 22px 20px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.25);animation:nup .3s}
+#nask .ni{font-size:46px;line-height:1;display:inline-block;animation:nring 1.6s ease-in-out infinite}
+#nask h3{font:800 20px Poppins,sans-serif;margin:12px 0 6px;color:#2a1a10}
+#nask p{font:15px "DM Sans",sans-serif;color:#6b5546;margin:0 0 18px;line-height:1.45}
+#nask button{display:block;width:100%;border:0;border-radius:99px;padding:14px;font:700 16px Poppins,sans-serif;cursor:pointer}
+#nask .ny{background:linear-gradient(135deg,#E07A2F,#B4441A);color:#fff;box-shadow:0 8px 18px rgba(180,68,26,.3)}
+#nask .nn{background:none;color:#8a7466;margin-top:6px;font-weight:600;font-size:14.5px}
+.nbell{display:flex;align-items:center;gap:8px;margin:22px auto 6px;border:1.5px solid #E9D6C6;background:#fff;color:#5a4334;border-radius:99px;padding:9px 16px;font:600 14px "DM Sans",sans-serif!important;cursor:pointer}
+.nbell.on{border-color:#2E7D32;color:#2E7D32;background:#EEF7EE}
+@keyframes nfade{from{opacity:0}}@keyframes nup{from{transform:translateY(40px);opacity:0}}
+@keyframes nring{0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(14deg)}20%,40%{transform:rotate(-14deg)}}
+</style>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script id="notif">
+(function(){
+ const app=(window.matchMedia&&(matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches||matchMedia("(display-mode: minimal-ui)").matches))||navigator.standalone===true;
+ let pc=false;try{pc=localStorage.getItem("foyer-pc")==="ok"}catch(e){}
+ if(!(app||pc)||window.claude)return;
+ const NK="foyer-notif",get=()=>{try{return localStorage.getItem(NK)}catch(e){return null}},set=v=>{try{localStorage.setItem(NK,v)}catch(e){}};
+ let OS=null;
+ const on=()=>!!(OS&&OS.User.PushSubscription.optedIn);
+ function paint(){document.querySelectorAll("[data-notif]").forEach(b=>{const o=on();b.classList.toggle("on",o);b.innerHTML=o?"🔔 Notifications activées":"🔕 Recevoir les notifications"})}
+ async function enable(){set("oui");
+  if(OS.Notifications.permissionNative==="denied"){say("Notifications bloquées : autorisez-les dans les réglages du téléphone (Notifications → Foyer).");return}
+  try{if(!OS.Notifications.permission)await OS.Notifications.requestPermission();else await OS.User.PushSubscription.optIn()}catch(e){}
+  setTimeout(paint,600);if(OS.Notifications.permission)say("C’est noté, vous serez prévenu des nouveautés du Foyer 🔔")}
+ async function disable(){set("non");try{await OS.User.PushSubscription.optOut()}catch(e){}paint();say("Notifications désactivées.")}
+ function ask(){
+  if(!OS||!OS.Notifications.isPushSupported()||get()||on())return;
+  if(document.documentElement.classList.contains("lock")||document.getElementById("gate")||document.getElementById("nask")){setTimeout(ask,1500);return}
+  const d=document.createElement("div");d.id="nask";
+  d.innerHTML='<div class="nb"><span class="ni">🔔</span><h3>Restez informé !</h3><p>Souhaitez-vous recevoir les notifications du Foyer&nbsp;? Nouveaux évènements, rappels et infos importantes.</p><button class="ny">Oui, je veux être prévenu</button><button class="nn">Non merci</button></div>';
+  d.querySelector(".ny").onclick=()=>{d.remove();enable()};
+  d.querySelector(".nn").onclick=()=>{d.remove();set("non");say("Vous pourrez les activer plus tard depuis l’accueil 🔔")};
+  document.body.appendChild(d)}
+ document.addEventListener("click",e=>{const b=e.target.closest("[data-notif]");if(!b)return;e.preventDefault();e.stopPropagation();
+  if(!OS){say("Notifications indisponibles pour le moment, réessayez dans un instant.");return}
+  if(!OS.Notifications.isPushSupported()){say("Ce téléphone ne permet pas les notifications (iPhone : iOS 16.4 minimum).");return}
+  on()?disable():enable()},true);
+ const _a=views.accueil;views.accueil=()=>{setTimeout(paint,0);return _a()+'<button class="nbell" data-notif>🔕 Recevoir les notifications</button>'};
+ if(cur==="accueil")show("accueil",false,true);
+ window.OneSignalDeferred=window.OneSignalDeferred||[];
+ OneSignalDeferred.push(async function(OneSignal){
+  try{await OneSignal.init({appId:"06d871d2-d4a4-400e-b8f2-9d8734a74881",safari_web_id:"web.onesignal.auto.64063cbd-bb2e-4678-8d54-7a11e3cbaa94",
+    serviceWorkerPath:"foyer/sw.js",serviceWorkerParam:{scope:"/foyer/"},notifyButton:{enable:false},promptOptions:{autoPrompt:false},welcomeNotification:{disable:true}});
+   OS=OneSignal;
+   try{OneSignal.Notifications.setDefaultUrl("https://foyer-jozerand.github.io/foyer/");OneSignal.Notifications.setDefaultTitle("Foyer de Jozerand")}catch(e){}
+   OneSignal.User.PushSubscription.addEventListener("change",paint);paint();setTimeout(ask,1200)}catch(e){console.log("OneSignal",e)}});
+})();
+</script>
 </body></html>
