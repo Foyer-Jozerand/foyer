@@ -284,7 +284,7 @@ document.addEventListener("error",e=>{const im=e.target;if(!im||im.tagName!=="IM
 
 if(!STATE.adherents)STATE.adherents=[];
 let ctSub="contact",rnSub=null,msub="liste",resa={},resaF={nom:"",tel:"",mail:"",d1:"",d2:"",note:""},K=null,evSub="avenir",ADMIN=false, art=null, assets=null, cur="evenements";
-const TABS=[{id:"accueil",label:"Accueil",icon:"🏠"},{id:"evenements",label:"Évènements",icon:"📅"},{id:"materiel",label:"Matériel",icon:"🪑"},{id:"reglement",label:"Règlement",icon:"📜"},{id:"reunions",label:"Réunions",icon:"📝"},{id:"contact",label:"Contact",icon:"📞"}];
+const TABS=[{id:"accueil",label:"Accueil",icon:"🏠"},{id:"evenements",label:"Évènements",icon:"📅"},{id:"materiel",label:"Matériel",icon:"🪑"},{id:"idees",label:"Idées",icon:"💡"},{id:"reunions",label:"Réunions",icon:"📝"},{id:"contact",label:"Contact",icon:"📞"}];
 const F={
  evenements:[["d","Date","date"],["d2","Date de fin (facultatif)","date"],["titre","Titre"],["lieu","Lieu"],["texte","Description","area"],["tag","Mention (facultatif)"],["inscription","Lien d’inscription (facultatif)","url"],["participants","Participants inscrits (un nom par ligne)","lines"],["affiche","Affiche (image)","image"],["fichiers","Fichiers PDF joints","files"]],
  materiel:[["nom","Nom"],["qte","Quantité","number"],["note","Précision","area"],["ok","Disponible","check"],["photos","Photos","photos"],["mode","Mode d’emploi (texte)","long"],["fichiers","Mode d’emploi en PDF ou autres documents","files"]],
@@ -728,7 +728,52 @@ views.accueil=()=>{const e=accNext();let hero=`<p class="empty">Aucun évènemen
   hero=`<button class="hero" data-open="${esc(e.id)}">${img?`<img class="hero-img" src="${img}" alt="Affiche : ${esc(e.titre)}">`:""}<span class="hero-chip">${accCount(n)}</span><span class="hero-txt"><small>Prochain évènement</small><b>${esc(e.titre)}</b><span>${esc(accDate(e))}${e.lieu?" · "+esc(e.lieu):""}</span><span class="hero-cta">Voir le détail ›</span></span></button>`}
  return `<div class="welc2"><img src="${document.querySelector("header .logo img").src}" alt="Logo du Foyer culturel de Jozerand">${(STATE.presentation&&STATE.presentation.texte)||ADMIN?`<button class="welc-hist" data-hist>📖 Histoire du Foyer</button>`:""}</div><p class="welc-hi" style="text-align:center;margin:14px 0 0">Bienvenue au Foyer 👋</p>`+hero+accTiles()};
 show(location.hash.slice(1)||"accueil",false,true);
-</script><style>
+</script><script>
+const HEAD=()=>`<div class="welc2"><img src="${document.querySelector("header .logo img").src}" alt="Logo du Foyer culturel de Jozerand">${(STATE.presentation&&STATE.presentation.texte)||ADMIN?`<button class="welc-hist" data-hist>📖 Histoire du Foyer</button>`:""}</div>`;
+const UP=()=>{const t=todayStr();return STATE.evenements.filter(x=>x.d>=t).sort((a,b)=>a.d.localeCompare(b.d))};
+const IMG=e=>e.affiche&&/^[0-9a-f]{32}$/i.test(e.affiche.id)?isrc(e.affiche.id):"";
+const SH=(t,more)=>`<div class="sh"><h3>${t}</h3>${more?`<button class="sh-more" data-go="${more}">Tout voir ›</button>`:""}</div>`;
+</script>
+<style>
+.sh{display:flex;align-items:baseline;justify-content:space-between;margin:24px 0 10px}.sh h3{font:800 20px Poppins,sans-serif!important;margin:0}.sh-more{border:0;background:none;color:#B4441A;font:700 14px "DM Sans",sans-serif!important;cursor:pointer}
+</style>
+<script>
+/* A — Magazine : vedette + carrousel horizontal + tuiles */
+views.accueil=()=>{const l=UP(),e=l[0];let h=HEAD()+`<p class="welc-hi" style="text-align:center;margin:14px 0 0">Bienvenue au Foyer 👋</p>`;
+ const I=[["evenements","📅","Agenda","#B4541F"],["resa","🪑","Matériel","#17776B"],["reunions","📝","Réunions","#2D6CB5"],["contact","📞","Contacts","#2E7D32"]];
+ h+=`<div class="rond">${I.map(([id,i,t,c])=>`<button data-go="${id}" style="--c:${c}"><span>${i}</span>${t}</button>`).join("")}</div>`;
+ if(e){const im=IMG(e);h+=`<button class="hero" data-open="${esc(e.id)}">${im?`<img class="hero-img" src="${im}" alt="">`:""}<span class="hero-chip">${accCount(daysTo(e.d))}</span><span class="hero-txt"><small>Prochain évènement</small><b>${esc(e.titre)}</b><span>${esc(accDate(e))}${e.lieu?" · "+esc(e.lieu):""}</span><span class="hero-cta">Voir le détail ›</span></span></button>`}
+ if(l.length>1)h+=SH("Et ensuite…","evenements")+`<div class="car">${l.slice(1).map(x=>{const im=IMG(x),p=parts(x.d);return `<button class="car-it" data-open="${esc(x.id)}"><span class="car-img" style="${im?`background-image:url('${im}')`:""}"><span class="car-d"><b>${p.j}</b>${p.m}</span></span><span class="car-t">${esc(x.titre)}</span><span class="car-s">${accCount(daysTo(x.d))}</span></button>`}).join("")}</div>`;
+ return h};
+show(location.hash.slice(1)||"accueil",false,true);
+</script>
+<style>
+.car{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -18px;padding:4px 18px 10px;-webkit-overflow-scrolling:touch}.car::-webkit-scrollbar{display:none}
+.car-it{flex:0 0 150px;scroll-snap-align:start;border:0;padding:0;background:var(--surface);border-radius:20px;overflow:hidden;text-align:left;box-shadow:0 6px 16px rgba(120,50,10,.12);cursor:pointer}
+.car-img{position:relative;display:block;height:170px;background:linear-gradient(135deg,#F7A35C,#B4441A) center/cover}
+.car-d{position:absolute;left:8px;top:8px;background:#fff;color:#B4441A;border-radius:12px;padding:4px 8px;text-align:center;font:600 11px "DM Sans",sans-serif;line-height:1.1}.car-d b{display:block;font:800 18px Poppins,sans-serif}
+.car-t{display:block;padding:10px 10px 0;font:700 14px/1.25 Poppins,sans-serif;color:var(--ink)}.car-s{display:block;padding:2px 10px 10px;font:600 12px "DM Sans",sans-serif;color:#17776B}
+.rond{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0 4px}.rond button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:6px;font:700 12.5px "DM Sans",sans-serif!important;color:var(--ink);cursor:pointer}.rond span{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;background:linear-gradient(140deg,color-mix(in srgb,var(--c) 55%,#FFD9B0),var(--c));box-shadow:0 6px 14px color-mix(in srgb,var(--c) 35%,transparent)}
+</style>
+<script>
+views.idees=()=>`<h2>Boîte à idées</h2><p class="meta" style="text-align:center;font-size:16px;margin:0 0 14px">Une idée d’animation, une suggestion, une remarque ? Partagez-la avec le bureau 💡</p>
+<div class="card idee"><label for="idT"><b>Votre idée</b></label><textarea id="idT" rows="6" class="search" style="margin:6px 0 12px;border-radius:18px!important" placeholder="Écrivez votre idée ici…"></textarea>
+<label for="idN"><b>Votre nom</b> <span class="meta" style="display:inline">(facultatif)</span></label><input id="idN" class="search" style="margin:6px 0 10px" autocomplete="name">
+<label class="anon"><input type="checkbox" id="idA"> Rester anonyme</label>
+<button class="b main" id="idS" style="width:100%;margin-top:14px;min-height:50px">💡 Envoyer mon idée</button></div>`;
+main.addEventListener("change",e=>{if(e.target&&e.target.id==="idA"){const n=document.getElementById("idN");if(n){n.disabled=e.target.checked;if(e.target.checked)n.value=""}}});
+main.addEventListener("click",e=>{if(!e.target.closest("#idS"))return;const t=(document.getElementById("idT").value||"").trim();
+ if(!t){say("Écrivez votre idée avant de l’envoyer.");document.getElementById("idT").focus();return}
+ const anon=document.getElementById("idA").checked,n=anon?"Anonyme":((document.getElementById("idN").value||"").trim()||"Anonyme");
+ const onClaude=!!window.claude||/claude\.ai|claudeusercontent/.test(location.host);
+ if(!onClaude){try{fetch("https://docs.google.com/forms/d/e/1FAIpQLSfAOxpQnag9TjYYlGOi8sA_MNfETuax3f2lI0brPwl9W7UiTA/formResponse",{method:"POST",mode:"no-cors",body:new URLSearchParams({"entry.334539523":t,"entry.1531503339":n})}).catch(()=>{})}catch(x){}}
+ dlg.innerHTML=`<h3>Merci ! 💡</h3>`+(onClaude?`<p style="background:#FDECEA;color:#A32D2D;border-radius:12px;padding:10px 12px;font-weight:700">⚠️ Page de travail Claude : l’idée n’est pas réellement envoyée ici. Faites vos essais depuis l’appli.</p>`:`<p style="background:#E7F5EE;color:#1E6B45;border-radius:12px;padding:10px 12px;font-weight:700">✓ Votre idée a bien été transmise au bureau${anon||n==="Anonyme"?" (anonymement)":""}.</p>`)+`<div class="acts"><button class="b main" id="no">Fermer</button></div>`;
+ dlg.showModal();dlg.querySelector("#no").onclick=()=>dlg.close();if(!onClaude){document.getElementById("idT").value=""}});
+</script>
+<style>body{--tab-idees:#C98A00}body[data-tab="idees"]{--tab:#D08A00}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body[data-tab="idees"]{--tab:#F2C04B}}
+.idee label{display:block}.idee .anon{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--ink)}.idee .anon input{width:20px;height:20px;accent-color:var(--tab)}
+.idee input:disabled{opacity:.5}</style>
+<style>
 .hero{position:relative;display:block;width:100%;height:430px;margin:16px 0 0;border:0;border-radius:28px;overflow:hidden;cursor:pointer;padding:0;text-align:left;background:#B4441A var(--img) center top/cover no-repeat;box-shadow:0 14px 30px rgba(80,25,5,.30)}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 28%,rgba(30,8,0,.78) 55%,rgba(30,8,0,.97) 78%)}
 .hero-chip{position:absolute;z-index:1;top:14px;right:14px;background:#FFC53D;color:#4A2800;font:800 15px Poppins,sans-serif;padding:8px 14px;border-radius:99px;box-shadow:0 4px 12px rgba(0,0,0,.25)}
