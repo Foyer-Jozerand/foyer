@@ -312,10 +312,10 @@ dialog label.ck:has(input:not(:checked)){border-color:#F2C4BC;background:#FDF0EE
 .postit.top .pin{font-size:18px;top:-11px}.postit.top p{font-size:12.5px;line-height:1.3}.postit.top p b{display:inline;font-size:inherit;color:#B4441A;margin:0}
 .postit.top::after{width:20px;height:20px}
 .postit.top+.jov1{margin-top:6px}</style><style id="tick-css">.tick{margin:10px -2px 14px;overflow:hidden;border-radius:99px;padding:2.5px;background:linear-gradient(90deg,#E0532A,#F2A93B,#3FA66A,#2D6CB5,#8E4FBF,#E0532A);box-shadow:0 5px 14px rgba(120,50,10,.16)}
-.tick-wrap{border-radius:99px;background:#fff;overflow:hidden}
-.tick-in{display:flex;width:max-content;animation:tick 13s linear infinite}
-.tick-in span{white-space:nowrap;padding:9px 46px 9px 0;font:600 14.5px "DM Sans",sans-serif;color:#4a3428}.tick-in b{color:#C2451B}.tick-in b.pb{text-transform:uppercase;letter-spacing:.5px}
-@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.tick-wrap{border-radius:99px;background:#fff;overflow:hidden;isolation:isolate;-webkit-mask-image:-webkit-radial-gradient(white,black);transform:translateZ(0)}
+.tick-in{display:flex;width:max-content;animation:tick 13s linear infinite;will-change:transform;-webkit-backface-visibility:hidden;backface-visibility:hidden;transform:translate3d(0,0,0)}
+.tick-in span{flex:0 0 auto;-webkit-font-smoothing:antialiased;white-space:nowrap;padding:9px 46px 9px 0;font:600 14.5px "DM Sans",sans-serif;color:#4a3428}.tick-in b{color:#C2451B}.tick-in b.pb{text-transform:uppercase;letter-spacing:.5px}
+@keyframes tick{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
 @media (prefers-reduced-motion:reduce){.tick-in{animation:none}}</style><nav role="tablist" aria-label="Rubriques" id="tabs"></nav>
 <div class="wrap">
   <header hidden="">
@@ -673,7 +673,7 @@ const tabsEl=document.getElementById("tabs"),main=document.getElementById("main"
 tabsEl.innerHTML=TABS.map(t=>`<button role="tab" data-id="${t.id}"><span class="i" aria-hidden="true">${t.icon}</span>${t.label}</button>`).join("");
 document.getElementById("note").hidden=!STATE.exemple;
 renderAbout();
-const APP_VER="1.79 du 04/12/2026";
+const APP_VER="1.80 du 04/12/2026";
 function show(id,push,keep){
  const isEv=/^ev-/.test(id);if(!isEv&&!views[id]) id="accueil"; cur=id;
  main.innerHTML=`<section>${id==='accueil'?'':'<div class="bigt"><img src="icone-192.png" alt=""><img class="scr" src="titre-script.png" alt="Foyer culturel de Jozerand"><span class="bt"><span class="bt1">Foyer culturel</span><span class="bt2">de Jozerand</span></span></div>'}${isEv?evPage(id.slice(3)):views[id]()}<p class="appver">Appli du Foyer · version ${APP_VER}<br>Fait par J.BIANCHI</p></section>`;
