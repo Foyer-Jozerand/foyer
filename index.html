@@ -329,7 +329,7 @@ dialog label.ck:has(input:not(:checked)){border-color:#F2C4BC;background:#FDF0EE
 .mc .mc-info{grid-column:2;grid-row:1}.mc .rb{grid-column:2;grid-row:2;margin:0!important;gap:4px!important}.mc .rb span{font-size:11px!important;padding:2px 8px!important}
 .mc .mc-bot{grid-column:2;grid-row:3;margin:0!important}.mc .mc-rv{min-height:28px!important;padding:2px 10px!important;font-size:13px!important}
 .mc .mc-info p{font-size:13px!important;margin-top:1px!important}
-.mc .phs,.mc details.mu,.mc .acts{grid-column:1/-1}
+.mc details.mu,.mc .acts{grid-column:1/-1}.mc .phs{display:none!important}.mc .mc-thw{grid-column:1;grid-row:1/span 3;position:relative;width:88px;height:88px}.mc .mc-thw .mc-th{width:88px!important;height:88px!important}.mc .mc-nb{position:absolute;right:5px;bottom:5px;background:rgba(0,0,0,.55);color:#fff;font:700 11px "DM Sans",sans-serif;border-radius:99px;padding:2px 7px;pointer-events:none}#viewer .vimg+.vimg{margin-top:10px}
 #muv{position:fixed;inset:0;z-index:9999;background:#fff;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
 #muv .muv-h{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid #eee;background:#F4FAF8}
 #muv .muv-h b{flex:1;font:700 16px Poppins,sans-serif;color:#17776B;line-height:1.25}
@@ -684,7 +684,7 @@ function paintResa(){
  });
  resaCheck();
 }
-const mth=m=>{const f=(m.photos||[]).find(x=>/^[0-9a-f]{32}$/i.test(x.id));return f?`<img class="mc-th" src="${isrc(f.id)}" alt="${esc(f.nom||m.nom)}" data-img="${f.id}" data-nom="${esc(f.nom||"Photo")}">`:`<span class="mc-th mc-ph" aria-hidden="true">📦</span>`};
+const mth=m=>{const ok=(m.photos||[]).filter(x=>/^[0-9a-f]{32}$/i.test(x.id)),f=ok[0];return f&&ok.length>1&&document.querySelector?`<span class="mc-thw"><img class="mc-th" src="${isrc(f.id)}" alt="${esc(f.nom||m.nom)}" data-img="${f.id}" data-nom="${esc(m.nom)}"><span class="mc-nb">📷 ${ok.length}</span></span>`:f?`<img class="mc-th" src="${isrc(f.id)}" alt="${esc(f.nom||m.nom)}" data-img="${f.id}" data-nom="${esc(f.nom||"Photo")}">`:`<span class="mc-th mc-ph" aria-hidden="true">📦</span>`};
 function drawMateriel(f){
  f=(f||"").trim().toLowerCase();
  const l=STATE.materiel.map((m,i)=>({...m,i})).filter(m=>(m.nom+" "+m.note).toLowerCase().includes(f));
@@ -695,7 +695,7 @@ const tabsEl=document.getElementById("tabs"),main=document.getElementById("main"
 tabsEl.innerHTML=TABS.map(t=>`<button role="tab" data-id="${t.id}"><span class="i" aria-hidden="true">${t.icon}</span>${t.label}</button>`).join("");
 document.getElementById("note").hidden=!STATE.exemple;
 renderAbout();
-const APP_VER="1.86 du 04/12/2026";
+const APP_VER="1.87 du 04/12/2026";
 function show(id,push,keep){
  const isEv=/^ev-/.test(id);if(!isEv&&!views[id]) id="accueil"; cur=id;
  main.innerHTML=`<section>${id==='accueil'?'':'<div class="bigt"><img src="icone-192.png" alt=""><img class="scr" src="titre-script.png" alt="Foyer culturel de Jozerand"><span class="bt"><span class="bt1">Foyer culturel</span><span class="bt2">de Jozerand</span></span></div>'}${isEv?evPage(id.slice(3)):views[id]()}<p class="appver">Appli du Foyer · version ${APP_VER}<br>Fait par J.BIANCHI</p></section>`;
@@ -1073,4 +1073,5 @@ function openMu(m){
 }
 document.addEventListener("click",e=>{const sm=e.target.closest(".mc details.mu>summary");if(!sm)return;e.preventDefault();e.stopPropagation();
  const a=sm.closest("[data-mi]");const m=a&&STATE.materiel[+a.dataset.mi];if(m)openMu(m)},true);
-</script></body></html>
+</script><script id="mc-gal">main.addEventListener("click",e=>{const b=e.target.closest(".mc [data-img]");if(!b)return;const a=b.closest("[data-mi]");const m=a&&STATE.materiel[+a.dataset.mi];if(!m)return;const ph=(m.photos||[]).filter(x=>/^[0-9a-f]{32}$/i.test(x.id));if(ph.length<2)return;e.stopImmediatePropagation();e.preventDefault();
+ const v=document.getElementById("viewer");v.innerHTML=`<div class="vh"><b>${esc(m.nom)}</b><button class="b" id="vx">Fermer</button></div>`+ph.map(x=>`<img class="vimg" src="${isrc(x.id)}" alt="">`).join("");v.showModal();v.scrollTop=0;v.querySelector("#vx").onclick=()=>v.close()},true);</script></body></html>
