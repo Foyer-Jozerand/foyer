@@ -639,7 +639,7 @@ const views={
   const CRD={"2026-10-09":"1TEHXNseqjbGoQUhSsIn_VbCvZESuUQX8","2026-06-26":"1EO9lV-a-2PODSvZwZcnDgd-z2LWkv282"};
   const pills=`<h2>Réunions</h2><div class="sub"><button class="pill" data-rsub="avenir" aria-pressed="${!past&&!cr}">Réunions à venir</button><button class="pill" data-rsub="passees" aria-pressed="${past&&!cr}">Réunions passées</button></div>`;
   if(cr)return pills+`<p class="meta" style="text-align:center;margin:4px 0 12px">Les comptes rendus du Foyer, directement depuis le Google Drive. Touchez un document pour l’ouvrir.</p><div class="card" style="padding:6px;overflow:hidden"><iframe src="https://drive.google.com/embeddedfolderview?id=${CRF}#list" title="Comptes rendus du Foyer" style="width:100%;height:60vh;border:0;border-radius:14px;background:#fff" loading="lazy"></iframe></div><a class="b main" href="https://drive.google.com/drive/folders/${CRF}" target="_blank" rel="noopener" style="display:flex;justify-content:center;text-decoration:none;margin-top:10px">Ouvrir le dossier dans Google Drive</a>`;
-  return pills+`${add()}<div style="margin-top:12px"></div>`+(l.length?l.map((r,k)=>`<details class="rn"><summary><span>${esc(r.titre)}<span class="meta">${longDate(r.d)}</span>${(r.points&&r.points.length)?`<span class="voir"><i class="v1">Voir les sujets ▾</i><i class="v2">Masquer ▴</i></span>`:""}</span>${CRD[r.d]?`<a class="crbtn" href="https://drive.google.com/file/d/${CRD[r.d]}/view" target="_blank" rel="noopener" aria-label="Ouvrir le compte rendu"><span aria-hidden="true">📄</span> Compte rendu</a>`:(r.fichiers&&r.fichiers[0]?`<button class="crbtn" data-view="${r.fichiers[0].id}" data-nom="${esc(r.fichiers[0].nom)}"><span aria-hidden="true">📄</span> Compte rendu</button>`:"")}</summary><div class="body">${ul(r.points)}${acts(r.i)}</div></details>`).join(""):`<p class="empty">${past?"Aucune réunion passée.":"Aucune réunion à venir pour le moment."}</p>`);
+  return pills+`${add()}<div style="margin-top:12px"></div>`+(l.length?l.map((r,k)=>`<details class="rn"><summary><span>${esc(r.titre)}<span class="meta">${longDate(r.d)}</span>${(r.points&&r.points.length)?`<span class="voir"><i class="v1">Voir les sujets ▾</i><i class="v2">Masquer ▴</i></span>`:""}</span>${(r.cr||CRD[r.d])?`<a class="crbtn" href="https://drive.google.com/file/d/${(r.cr||CRD[r.d])}/view" target="_blank" rel="noopener" aria-label="Ouvrir le compte rendu"><span aria-hidden="true">📄</span> Compte rendu</a>`:(r.fichiers&&r.fichiers[0]?`<button class="crbtn" data-view="${r.fichiers[0].id}" data-nom="${esc(r.fichiers[0].nom)}"><span aria-hidden="true">📄</span> Compte rendu</button>`:"")}</summary><div class="body">${ul(r.points)}${acts(r.i)}</div></details>`).join(""):`<p class="empty">${past?"Aucune réunion passée.":"Aucune réunion à venir pour le moment."}</p>`);
  },
  contact(){
   const c=STATE.contact,bu=STATE.bureau||[];
@@ -699,7 +699,7 @@ const tabsEl=document.getElementById("tabs"),main=document.getElementById("main"
 tabsEl.innerHTML=TABS.map(t=>`<button role="tab" data-id="${t.id}"><span class="i" aria-hidden="true">${t.icon}</span>${t.label}</button>`).join("");
 document.getElementById("note").hidden=!STATE.exemple;
 renderAbout();
-const APP_VER="1.93 du 05/12/2026";
+const APP_VER="1.94 du 05/12/2026";
 function show(id,push,keep){
  const isEv=/^ev-/.test(id);if(!isEv&&!views[id]) id="accueil"; cur=id;
  main.innerHTML=`<section>${id==='accueil'?'':'<div class="bigt"><img src="icone-192.png" alt=""><img class="scr" src="titre-script.png" alt="Foyer culturel de Jozerand"><span class="bt"><span class="bt1">Foyer culturel</span><span class="bt2">de Jozerand</span></span></div>'}${isEv?evPage(id.slice(3)):views[id]()}<p class="appver">Appli du Foyer · version ${APP_VER}<br>Fait par J.BIANCHI</p></section>`;
@@ -1088,8 +1088,8 @@ document.addEventListener("click",e=>{const a=e.target.closest("a.crbtn");if(!a)
 </script><script id="sheet-data">
 (function(){
  const SID="1O5S0XnR7Mfn6dnPvhMSermd_DKYgopitqwQP9_AA91o",CK="foyer-feuille";
- const NOTE='<div class="sheet-note">📊 Les évènements et le matériel se modifient maintenant dans la feuille Google <a href="https://docs.google.com/spreadsheets/d/'+SID+'/edit" target="_blank" rel="noopener"><b>Appli du Foyer – Évènements et matériel</b></a>. Les modifications faites ici ne vont plus dans l’appli des membres.</div>';
- for(const k of ["evenements","materiel"]){const f=views[k];if(f)views[k]=(...a)=>(ADMIN?NOTE:"")+f(...a)}
+ const NOTE='<div class="sheet-note">📊 Les évènements, le matériel, les réunions et les contacts se modifient maintenant dans la feuille Google <a href="https://docs.google.com/spreadsheets/d/'+SID+'/edit" target="_blank" rel="noopener"><b>Appli du Foyer – Évènements et matériel</b></a>. Les modifications faites ici ne vont plus dans l’appli des membres.</div>';
+ for(const k of ["evenements","materiel","reunions","contact"]){const f=views[k];if(f)views[k]=(...a)=>(ADMIN?NOTE:"")+f(...a)}
  if(window.claude)return;
  const U=t=>`https://docs.google.com/spreadsheets/d/${SID}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(t)}`;
  const gid=v=>{const m=String(v||"").match(/\/d\/([\w-]{20,})|[?&]id=([\w-]{20,})/);return m?(m[1]||m[2]):""};
@@ -1107,20 +1107,28 @@ document.addEventListener("click",e=>{const a=e.target.closest("a.crbtn");if(!a)
    return {nom:n,qte:parseInt(r[c.q],10)||0,note:(r[c.p]||"").trim(),ok:!/^non/i.test((r[c.o]||"").trim()),
     photos:String(r[c.ph]||"").split(";").map(img).filter(Boolean).map((id,k)=>({id,nom:n+(k?" ("+(k+1)+")":"")})),
     mode:"",fichiers:String(r[c.m]||"").split(";").map(gid).filter(Boolean).map(g=>({id:"drive:"+g,nom:"Mode d’emploi – "+n}))}}).filter(Boolean)}
+ function rows(t){const R=csvRows(t);const H=(R.shift()||[]).map(x=>x.trim());return {H,R}}
+ function parseRn(t){const {H,R}=rows(t);const c={d:col(H,"date"),t:col(H,"titre"),p:col(H,"sujets"),c:col(H,"compte")};if(c.d<0||c.t<0)throw 0;
+  return R.map(r=>{const d=iso(r[c.d]),ti=(r[c.t]||"").trim();if(!d||!ti)return null;return {d,titre:ti,points:String(r[c.p]||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean),fichiers:[],cr:gid(r[c.c])}}).filter(Boolean)}
+ function parseBu(t){const {H,R}=rows(t);const c={f:col(H,"fonction"),n:col(H,"nom"),t:col(H,"tél"),m:col(H,"mail")};if(c.n<0)throw 0;
+  return R.map(r=>{const n=(r[c.n]||"").trim();if(!n)return null;return {fonction:(r[c.f]||"").trim(),nom:n,tel:(r[c.t]||"").trim(),mail:(r[c.m]||"").trim()}}).filter(Boolean)}
+ function parseCt(t){const {H,R}=rows(t);const r=R[0]||[];const c={m:col(H,"mail"),t:col(H,"tél"),a:col(H,"adresse")};
+  return {mail:(r[c.m]||"").trim(),tel:(r[c.t]||"").trim(),adresse:(r[c.a]||"").trim()}}
  let last="";
- function apply(ev,ma,rerender){const sig=JSON.stringify([ev,ma]);if(sig===last)return;last=sig;
-  if(ev&&ev.length)STATE.evenements=ev;if(ma&&ma.length)STATE.materiel=ma;
+ function apply(ev,ma,rerender,rn,bu,ct){const sig=JSON.stringify([ev,ma,rn,bu,ct]);if(sig===last)return;last=sig;
+  if(ev&&ev.length)STATE.evenements=ev;if(ma&&ma.length)STATE.materiel=ma;if(rn&&rn.length)STATE.reunions=rn;if(bu&&bu.length)STATE.bureau=bu;
+  if(ct&&(ct.mail||ct.adresse||ct.tel))STATE.contact=Object.assign({},STATE.contact||{},ct);
   if(!rerender)return;const ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;
   if(document.querySelector("dialog[open]")||document.getElementById("muv"))return;
-  try{if(typeof cur==="string"&&(cur==="accueil"||cur==="evenements"||cur==="materiel"||cur.startsWith("ev-")))show(cur,false,true)}catch(e){}}
- try{const c=JSON.parse(localStorage.getItem(CK)||"null");if(c&&c.ev)apply(c.ev,c.ma,true)}catch(e){}
+  try{if(typeof cur==="string"&&(cur==="accueil"||cur==="evenements"||cur==="materiel"||cur==="reunions"||cur==="contact"||cur.startsWith("ev-")))show(cur,false,true)}catch(e){}}
+ try{const c=JSON.parse(localStorage.getItem(CK)||"null");if(c&&c.ev)apply(c.ev,c.ma,true,c.rn,c.bu,c.ct)}catch(e){}
  let busy=false;
  async function load(){if(busy)return;busy=true;
-  try{const [a,b]=await Promise.all([fetch(U("Évènements")+"&t="+Date.now(),{cache:"no-store"}),fetch(U("Matériel")+"&t="+Date.now(),{cache:"no-store"})]);
-   if(!a.ok||!b.ok)throw 0;const ev=parseEv(await a.text()),ma=parseMa(await b.text());
-   if(!ev.length&&!ma.length)throw 0;
-   try{localStorage.setItem(CK,JSON.stringify({ev,ma,t:Date.now()}))}catch(e){}
-   apply(ev,ma,true)}catch(e){}
+  const get=async(n,f)=>{try{const r=await fetch(U(n)+"&t="+Date.now(),{cache:"no-store"});if(!r.ok)return null;return f(await r.text())}catch(e){return null}};
+  try{const [ev,ma,rn,bu,ct]=await Promise.all([get("Évènements",parseEv),get("Matériel",parseMa),get("Réunions",parseRn),get("Bureau",parseBu),get("Contact du Foyer",parseCt)]);
+   if(!(ev&&ev.length)&&!(ma&&ma.length))throw 0;
+   try{localStorage.setItem(CK,JSON.stringify({ev,ma,rn,bu,ct,t:Date.now()}))}catch(e){}
+   apply(ev,ma,true,rn,bu,ct)}catch(e){}
   busy=false}
  window.foyerSheetId=s=>"s"+s;
  load();
