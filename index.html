@@ -414,7 +414,8 @@ function autoVisu(e){
 </script>
 <script>
 const STATE = JSON.parse(document.getElementById("data").textContent);
-const isrc=id=>(STATE.imgs&&STATE.imgs[id])||"/_blob/"+id;
+function okImg(id){return !!id&&(/^[0-9a-f]{32}$/i.test(id)||/^drive:[\w-]{10,}$/.test(id))}
+const isrc=id=>String(id).startsWith("drive:")?"https://drive.google.com/thumbnail?id="+String(id).slice(6)+"&sz=w1200":(STATE.imgs&&STATE.imgs[id])||"/_blob/"+id;
 async function pfetch(id){const b=STATE.pdfs&&STATE.pdfs[id];if(b){const bin=atob(b),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return {ok:true,arrayBuffer:async()=>u.buffer.slice(0),blob:async()=>new Blob([u],{type:"application/pdf"})}}return fetch("/_blob/"+id)}
 async function embedPdf(id,f){try{const u=await new Promise((ok,ko)=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=ko;fr.readAsDataURL(f)});if(!STATE.pdfs)STATE.pdfs={};STATE.pdfs[id]=String(u).split(",")[1]}catch(e){}}
 async function embed(id,f){try{const bm=await createImageBitmap(f),z=Math.min(1,1000/Math.max(bm.width,bm.height)),cv=document.createElement("canvas");cv.width=Math.round(bm.width*z);cv.height=Math.round(bm.height*z);const cx=cv.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(bm,0,0,cv.width,cv.height);if(!STATE.imgs)STATE.imgs={};STATE.imgs[id]=cv.toDataURL("image/jpeg",0.76)}catch(e){}}
@@ -442,7 +443,7 @@ const longDate=d=>{const p=parts(d);return `${p.j} ${p.m} ${p.y}`};
 const acts=i=>ADMIN?`<div class="acts"><button class="b" data-act="edit" data-i="${i}">Modifier</button><button class="b ko" data-act="del" data-i="${i}">Supprimer</button></div>`:"";
 const add=()=>ADMIN?`<button class="b main" data-act="add">+ Ajouter</button>`:"";
 const fl=a=>(a&&a.length)?`<p class="files">${a.filter(f=>/^[0-9a-f]{32}$/i.test(f.id)).map(f=>`<span class="fr"><a href="/_blob/${f.id}" target="_blank" rel="noopener">📄 ${esc(f.nom)}</a> <button class="b main" data-view="${f.id}" data-nom="${esc(f.nom)}">Lire</button> <button class="b" data-dl="${f.id}" data-nom="${esc(f.nom)}">Enregistrer</button></span>`).join("")}</p>`:"";
-const phs=a=>(a&&a.length)?`<div class="phs">${a.filter(f=>/^[0-9a-f]{32}$/i.test(f.id)).map(f=>`<img class="ph" src="${isrc(f.id)}" alt="${esc(f.nom||"Photo")}" data-img="${f.id}" data-nom="${esc(f.nom||"Photo")}">`).join("")}</div>`:"";
+const phs=a=>(a&&a.length)?`<div class="phs">${a.filter(f=>okImg(f.id)).map(f=>`<img class="ph" src="${isrc(f.id)}" alt="${esc(f.nom||"Photo")}" data-img="${f.id}" data-nom="${esc(f.nom||"Photo")}">`).join("")}</div>`:"";
 const mu=m=>(m.mode||(m.fichiers&&m.fichiers.length))?`<details class="mu"><summary>📖 Mode d’emploi</summary><div class="body">${m.mode?`<p>${esc(m.mode)}</p>`:""}${(m.fichiers||[]).filter(f=>/^[0-9a-f]{32}$/i.test(f.id)).map(f=>`<div class="pdfv" data-pdf="${f.id}" data-nom="${esc(f.nom)}"></div>`).join("")}</div></details>`:"";
 async function shrink(f){const bm=await createImageBitmap(f),z=Math.min(1,1600/Math.max(bm.width,bm.height)),cv=document.createElement("canvas");cv.width=Math.round(bm.width*z);cv.height=Math.round(bm.height*z);const cx=cv.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(bm,0,0,cv.width,cv.height);const bl=await new Promise(ok=>cv.toBlob(ok,"image/jpeg",0.85));return bl?new File([bl],f.name.replace(/\.\w+$/,"")+".jpg",{type:"image/jpeg"}):f}
 async function renderPdf(box){
@@ -588,8 +589,8 @@ function initDrag(id,key){
  };
  box.addEventListener("touchend",end);box.addEventListener("touchcancel",end);
 }
-const mini=(a,e)=>a&&/^[0-9a-f]{32}$/i.test(a.id)?`<img class="mini" src="${isrc(a.id)}" alt="">`:(e&&autoVisu(e)?`<img class="mini" src="${autoVisu(e)}" alt="">`:"");
-const affi=(a,t,e)=>a&&/^[0-9a-f]{32}$/i.test(a.id)?`<img class="aff" src="${isrc(a.id)}" alt="Affiche : ${esc(t)}" data-img="${a.id}" data-nom="${esc(t)}">`:(e&&autoVisu(e)?`<img class="aff" src="${autoVisu(e)}" alt="Visuel : ${esc(t)}">`:"");
+const mini=(a,e)=>a&&okImg(a.id)?`<img class="mini" src="${isrc(a.id)}" alt="">`:(e&&autoVisu(e)?`<img class="mini" src="${autoVisu(e)}" alt="">`:"");
+const affi=(a,t,e)=>a&&okImg(a.id)?`<img class="aff" src="${isrc(a.id)}" alt="Affiche : ${esc(t)}" data-img="${a.id}" data-nom="${esc(t)}">`:(e&&autoVisu(e)?`<img class="aff" src="${autoVisu(e)}" alt="Visuel : ${esc(t)}">`:"");
 const todayStr=()=>{const n=new Date();return n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0")+"-"+String(n.getDate()).padStart(2,"0")};
 const daysTo=d=>{const [y,m,j]=d.split("-").map(Number),n=new Date();return Math.round((Date.UTC(y,m-1,j)-Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()))/864e5)};
 const nextBanner=()=>{
@@ -598,7 +599,7 @@ const nextBanner=()=>{
  const n=daysTo(e.d),[y,m,j]=e.d.split("-").map(Number);
  const dt=new Date(y,m-1,j).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
  const cd=n===0?`<b class="sm">Aujourd’hui</b>`:n===1?`<b class="sm">Demain</b>`:`<b>${n}</b><span>jours restants</span>`;
- const pic=e.affiche&&/^[0-9a-f]{32}$/i.test(e.affiche.id)?`<img class="pimg" src="${isrc(e.affiche.id)}" alt="Affiche : ${esc(e.titre)}">`:"",cdp=n===0?`<b>Aujourd’hui</b>`:n===1?`<b>Demain</b>`:`<b>${n}</b>jours restants`;
+ const pic=e.affiche&&okImg(e.affiche.id)?`<img class="pimg" src="${isrc(e.affiche.id)}" alt="Affiche : ${esc(e.titre)}">`:"",cdp=n===0?`<b>Aujourd’hui</b>`:n===1?`<b>Demain</b>`:`<b>${n}</b>jours restants`;
  return `<button class="next pt" data-open="${esc(e.id)}" aria-label="Voir le détail : ${esc(e.titre)}"><small class="pk">Prochain évènement</small>${pic}<b class="nt">${esc(e.titre)}</b><small>${esc(dt)}${e.lieu?" · "+esc(e.lieu):""}</small><span class="cdp">${cdp}</span><small class="hint">Touchez pour voir le détail</small></button>`;
 };
 function renderAbout(){
@@ -687,7 +688,7 @@ function paintResa(){
  });
  resaCheck();
 }
-const mth=m=>{const ok=(m.photos||[]).filter(x=>/^[0-9a-f]{32}$/i.test(x.id)),f=ok[0];return f&&ok.length>1&&document.querySelector?`<span class="mc-thw"><img class="mc-th" src="${isrc(f.id)}" alt="${esc(f.nom||m.nom)}" data-img="${f.id}" data-nom="${esc(m.nom)}"><span class="mc-nb">📷 ${ok.length}</span></span>`:f?`<img class="mc-th" src="${isrc(f.id)}" alt="${esc(f.nom||m.nom)}" data-img="${f.id}" data-nom="${esc(f.nom||"Photo")}">`:`<span class="mc-th mc-ph" aria-hidden="true">📦</span>`};
+const mth=m=>{const ok=(m.photos||[]).filter(x=>okImg(x.id)),f=ok[0];return f&&ok.length>1&&document.querySelector?`<span class="mc-thw"><img class="mc-th" src="${isrc(f.id)}" alt="${esc(f.nom||m.nom)}" data-img="${f.id}" data-nom="${esc(m.nom)}"><span class="mc-nb">📷 ${ok.length}</span></span>`:f?`<img class="mc-th" src="${isrc(f.id)}" alt="${esc(f.nom||m.nom)}" data-img="${f.id}" data-nom="${esc(f.nom||"Photo")}">`:`<span class="mc-th mc-ph" aria-hidden="true">📦</span>`};
 function drawMateriel(f){
  f=(f||"").trim().toLowerCase();
  const l=STATE.materiel.map((m,i)=>({...m,i})).filter(m=>(m.nom+" "+m.note).toLowerCase().includes(f));
@@ -698,7 +699,7 @@ const tabsEl=document.getElementById("tabs"),main=document.getElementById("main"
 tabsEl.innerHTML=TABS.map(t=>`<button role="tab" data-id="${t.id}"><span class="i" aria-hidden="true">${t.icon}</span>${t.label}</button>`).join("");
 document.getElementById("note").hidden=!STATE.exemple;
 renderAbout();
-const APP_VER="1.92 du 05/12/2026";
+const APP_VER="1.93 du 05/12/2026";
 function show(id,push,keep){
  const isEv=/^ev-/.test(id);if(!isEv&&!views[id]) id="accueil"; cur=id;
  main.innerHTML=`<section>${id==='accueil'?'':'<div class="bigt"><img src="icone-192.png" alt=""><img class="scr" src="titre-script.png" alt="Foyer culturel de Jozerand"><span class="bt"><span class="bt1">Foyer culturel</span><span class="bt2">de Jozerand</span></span></div>'}${isEv?evPage(id.slice(3)):views[id]()}<p class="appver">Appli du Foyer · version ${APP_VER}<br>Fait par J.BIANCHI</p></section>`;
@@ -896,14 +897,14 @@ body[data-tab="accueil"] .bigt{--tab:#B4541F}
 </style>
 <script>
 views.accueil=()=>{const e=accNext();let hero=`<p class="empty">Aucun évènement à venir pour le moment.</p>`;
- if(e){const n=daysTo(e.d),img=e.affiche&&/^[0-9a-f]{32}$/i.test(e.affiche.id)?isrc(e.affiche.id):"";
+ if(e){const n=daysTo(e.d),img=e.affiche&&okImg(e.affiche.id)?isrc(e.affiche.id):"";
   hero=`<button class="hero" data-open="${esc(e.id)}">${img?`<img class="hero-img" src="${img}" alt="Affiche : ${esc(e.titre)}">`:""}<span class="hero-chip">${accCount(n)}</span><span class="hero-txt"><small>Prochain évènement</small><b>${esc(e.titre)}</b><span>${esc(accDate(e))}${e.lieu?" · "+esc(e.lieu):""}</span><span class="hero-cta">Voir le détail ›</span></span></button>`}
  return `<div class="welc2"><img src="${document.querySelector("header .logo img").src}" alt="Logo du Foyer culturel de Jozerand">${(STATE.presentation&&STATE.presentation.texte)||ADMIN?`<button class="welc-hist" data-hist>📖 Histoire du Foyer</button>`:""}</div><div class="jov1"><span class="sp">✨</span><b>Bienvenue au Foyer</b><span class="wave">👋</span><span class="sp">✨</span></div>`+hero+accTiles()};
 show(location.hash.slice(1)||"accueil",false,true);
 </script><script>
 const HEAD=()=>`<div class="welc2"><img src="${document.querySelector("header .logo img").src}" alt="Logo du Foyer culturel de Jozerand">${(STATE.presentation&&STATE.presentation.texte)||ADMIN?`<button class="welc-hist" data-hist>📖 Histoire du Foyer</button>`:""}</div>`;
 const UP=()=>{const t=todayStr();return STATE.evenements.filter(x=>x.d>=t).sort((a,b)=>a.d.localeCompare(b.d))};
-const IMG=e=>e.affiche&&/^[0-9a-f]{32}$/i.test(e.affiche.id)?isrc(e.affiche.id):autoVisu(e);
+const IMG=e=>e.affiche&&okImg(e.affiche.id)?isrc(e.affiche.id):autoVisu(e);
 const SH=(t,more)=>`<div class="sh"><h3>${t}</h3>${more?`<button class="sh-more" data-go="${more}">Tout voir ›</button>`:""}</div>`;
 </script>
 <style>
@@ -1067,7 +1068,7 @@ function openMu(m){
  const old=document.getElementById("muv");if(old)old.remove();
  const d=document.createElement("div");d.id="muv";d.setAttribute("role","dialog");d.setAttribute("aria-label","Mode d’emploi");
  let b=m.mode?`<div class="muv-t">${esc(m.mode)}</div>`:"";
- (m.fichiers||[]).forEach(f=>{const g=MUD[f.nom];
+ (m.fichiers||[]).forEach(f=>{const g=String(f.id).startsWith("drive:")?String(f.id).slice(6):MUD[f.nom];
   if(g)b+=`<iframe src="https://drive.google.com/file/d/${g}/preview" title="${esc(f.nom)}" allow="autoplay"></iframe><a class="muv-dl" href="https://drive.google.com/file/d/${g}/view" target="_blank" rel="noopener">Ouvrir dans Google Drive ↗</a>`;
   else if(/^[0-9a-f]{32}$/i.test(f.id))b+=`<div class="pdfv" data-pdf="${f.id}" data-nom="${esc(f.nom)}"></div>`});
  d.innerHTML=`<div class="muv-h"><b>📖 ${esc(m.nom)}</b><button class="muv-x">Fermer ✕</button></div><div class="muv-b">${b}</div>`;
@@ -1076,7 +1077,7 @@ function openMu(m){
 }
 document.addEventListener("click",e=>{const sm=e.target.closest(".mc details.mu>summary");if(!sm)return;e.preventDefault();e.stopPropagation();
  const a=sm.closest("[data-mi]");const m=a&&STATE.materiel[+a.dataset.mi];if(m)openMu(m)},true);
-</script><script id="mc-gal">main.addEventListener("click",e=>{const b=e.target.closest(".mc [data-img]");if(!b)return;const a=b.closest("[data-mi]");const m=a&&STATE.materiel[+a.dataset.mi];if(!m)return;const ph=(m.photos||[]).filter(x=>/^[0-9a-f]{32}$/i.test(x.id));if(ph.length<2)return;e.stopImmediatePropagation();e.preventDefault();
+</script><script id="mc-gal">main.addEventListener("click",e=>{const b=e.target.closest(".mc [data-img]");if(!b)return;const a=b.closest("[data-mi]");const m=a&&STATE.materiel[+a.dataset.mi];if(!m)return;const ph=(m.photos||[]).filter(x=>okImg(x.id));if(ph.length<2)return;e.stopImmediatePropagation();e.preventDefault();
  const v=document.getElementById("viewer");v.innerHTML=`<div class="vh"><b>${esc(m.nom)}</b><button class="b" id="vx">Fermer</button></div>`+ph.map(x=>`<img class="vimg" src="${isrc(x.id)}" alt="">`).join("");v.showModal();v.scrollTop=0;v.querySelector("#vx").onclick=()=>v.close()},true);</script><script id="crdoc-js">
 function openDoc(titre,g){const old=document.getElementById("muv");if(old)old.remove();
  const d=document.createElement("div");d.id="muv";d.setAttribute("role","dialog");d.setAttribute("aria-label",titre);
@@ -1084,4 +1085,47 @@ function openDoc(titre,g){const old=document.getElementById("muv");if(old)old.re
  d.querySelector(".muv-x").onclick=()=>d.remove();document.body.appendChild(d)}
 document.addEventListener("click",e=>{const a=e.target.closest("a.crbtn");if(!a)return;const m=(a.getAttribute("href")||"").match(/drive\.google\.com\/file\/d\/([\w-]+)/);if(!m)return;
  e.preventDefault();e.stopPropagation();const sm=a.closest("summary");const t=sm?sm.querySelector("span")?.firstChild?.textContent||"Compte rendu":"Compte rendu";openDoc("Compte rendu – "+t.trim(),m[1])},true);
-</script></body></html>
+</script><script id="sheet-data">
+(function(){
+ const SID="1O5S0XnR7Mfn6dnPvhMSermd_DKYgopitqwQP9_AA91o",CK="foyer-feuille";
+ const NOTE='<div class="sheet-note">📊 Les évènements et le matériel se modifient maintenant dans la feuille Google <a href="https://docs.google.com/spreadsheets/d/'+SID+'/edit" target="_blank" rel="noopener"><b>Appli du Foyer – Évènements et matériel</b></a>. Les modifications faites ici ne vont plus dans l’appli des membres.</div>';
+ for(const k of ["evenements","materiel"]){const f=views[k];if(f)views[k]=(...a)=>(ADMIN?NOTE:"")+f(...a)}
+ if(window.claude)return;
+ const U=t=>`https://docs.google.com/spreadsheets/d/${SID}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(t)}`;
+ const gid=v=>{const m=String(v||"").match(/\/d\/([\w-]{20,})|[?&]id=([\w-]{20,})/);return m?(m[1]||m[2]):""};
+ const img=v=>{v=String(v||"").trim();if(!v)return null;const a=v.match(/^appli:([0-9a-f]{32})$/i);if(a)return a[1];const g=gid(v);return g?"drive:"+g:null};
+ const iso=v=>{const m=String(v||"").trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?`${m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`:""};
+ const hsh=s=>{let h=5381;for(const c of String(s))h=((h<<5)+h+c.codePointAt(0))|0;return (h>>>0).toString(36)};
+ const col=(H,k)=>H.findIndex(h=>h.toLowerCase().startsWith(k));
+ function parseEv(t){const R=csvRows(t);const H=(R.shift()||[]).map(x=>x.trim());const c={d:col(H,"date"),f:col(H,"date de fin"),t:col(H,"titre"),l:col(H,"lieu"),g:col(H,"infos"),x:col(H,"description"),a:col(H,"affiche"),i:col(H,"identifiant")};
+  if(c.d<0||c.t<0)throw 0;
+  return R.map(r=>{const d=iso(r[c.d]),ti=(r[c.t]||"").trim();if(!d||!ti)return null;const a=img(r[c.a]);
+   return {d,d2:iso(r[c.f]),titre:ti,lieu:(r[c.l]||"").trim(),tag:(r[c.g]||"").trim(),texte:(r[c.x]||"").trim(),affiche:a?{id:a,nom:"Affiche"}:null,fichiers:[],id:(r[c.i]||"").trim()||("s"+d.replace(/-/g,"")+"-"+hsh(ti))}}).filter(Boolean)}
+ function parseMa(t){const R=csvRows(t);const H=(R.shift()||[]).map(x=>x.trim());const c={n:col(H,"nom"),q:col(H,"quantit"),p:col(H,"précision"),o:col(H,"disponible"),ph:col(H,"photo"),m:col(H,"mode")};
+  if(c.n<0)throw 0;
+  return R.map(r=>{const n=(r[c.n]||"").trim();if(!n)return null;
+   return {nom:n,qte:parseInt(r[c.q],10)||0,note:(r[c.p]||"").trim(),ok:!/^non/i.test((r[c.o]||"").trim()),
+    photos:String(r[c.ph]||"").split(";").map(img).filter(Boolean).map((id,k)=>({id,nom:n+(k?" ("+(k+1)+")":"")})),
+    mode:"",fichiers:String(r[c.m]||"").split(";").map(gid).filter(Boolean).map(g=>({id:"drive:"+g,nom:"Mode d’emploi – "+n}))}}).filter(Boolean)}
+ let last="";
+ function apply(ev,ma,rerender){const sig=JSON.stringify([ev,ma]);if(sig===last)return;last=sig;
+  if(ev&&ev.length)STATE.evenements=ev;if(ma&&ma.length)STATE.materiel=ma;
+  if(!rerender)return;const ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;
+  if(document.querySelector("dialog[open]")||document.getElementById("muv"))return;
+  try{if(typeof cur==="string"&&(cur==="accueil"||cur==="evenements"||cur==="materiel"||cur.startsWith("ev-")))show(cur,false,true)}catch(e){}}
+ try{const c=JSON.parse(localStorage.getItem(CK)||"null");if(c&&c.ev)apply(c.ev,c.ma,true)}catch(e){}
+ let busy=false;
+ async function load(){if(busy)return;busy=true;
+  try{const [a,b]=await Promise.all([fetch(U("Évènements")+"&t="+Date.now(),{cache:"no-store"}),fetch(U("Matériel")+"&t="+Date.now(),{cache:"no-store"})]);
+   if(!a.ok||!b.ok)throw 0;const ev=parseEv(await a.text()),ma=parseMa(await b.text());
+   if(!ev.length&&!ma.length)throw 0;
+   try{localStorage.setItem(CK,JSON.stringify({ev,ma,t:Date.now()}))}catch(e){}
+   apply(ev,ma,true)}catch(e){}
+  busy=false}
+ window.foyerSheetId=s=>"s"+s;
+ load();
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
+})();
+</script>
+<style id="sheet-css">.sheet-note{margin:0 0 14px;padding:10px 14px;border-radius:14px;background:#EEF5FF;border:1.5px solid #B9D3F5;font:500 13.5px/1.4 "DM Sans",sans-serif;color:#24405F}.sheet-note a{color:#1E5BB0}</style>
+</body></html>
