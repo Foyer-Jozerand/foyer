@@ -265,7 +265,7 @@ body[data-tab="accueil"] .hero{margin-top:14px!important}
 .jov1 .wave{font-size:26px}.jov1 .sp{font-size:18px;animation:twk 1.8s ease-in-out infinite}.jov1 .sp:last-child{animation-delay:.9s}
 .jov2{margin:16px auto 2px;max-width:340px;text-align:center;padding:12px 18px;border-radius:24px;background:linear-gradient(120deg,#FFB25C,#E8457C);color:#fff;box-shadow:0 8px 20px rgba(232,69,124,.28);transform:rotate(-1.5deg)}
 .jov2 b{display:block;font:800 23px/1.15 Poppins,sans-serif}.jov2 small{display:block;font:600 13px "DM Sans",sans-serif;opacity:.95;margin-top:3px}
-</style><style id="aff-center">.evpage .aff,.aff{display:block;margin-left:auto!important;margin-right:auto!important}.evpage h2,.evpage>.meta,.evpage>.tag{text-align:center}.evpage>.tag{display:table;margin:6px auto 0}</style><style id="acc-nonav">body[data-tab="accueil"] nav{display:none!important}body[data-tab="accueil"] .wrap{padding-bottom:28px!important}.rond{grid-template-columns:repeat(5,1fr)!important;gap:4px!important}.rond span{width:56px!important;height:56px!important;font-size:25px!important}.rond button{font-size:12px!important}</style><style id="mat-compact">
+</style><style id="aff-center">.evpage .aff,.aff{display:block;margin-left:auto!important;margin-right:auto!important}.evpage h2,.evpage>.meta,.evpage>.tag{text-align:center}.evpage>.tag{display:table;margin:6px auto 0}</style><style id="acc-nonav">.rond{grid-template-columns:repeat(5,1fr)!important;gap:4px!important}.rond span{width:56px!important;height:56px!important;font-size:25px!important}.rond button{font-size:12px!important}</style><style id="mat-compact">
 #mlist{display:flex;flex-direction:column;gap:10px}
 .card.mc{padding:12px 14px!important;margin:0!important}
 .mc-top{display:flex;gap:12px;align-items:center}
@@ -716,7 +716,7 @@ const tabsEl=document.getElementById("tabs"),main=document.getElementById("main"
 tabsEl.innerHTML=TABS.map(t=>`<button role="tab" data-id="${t.id}"><span class="i" aria-hidden="true">${t.icon}</span>${t.label}</button>`).join("");
 document.getElementById("note").hidden=!STATE.exemple;
 renderAbout();
-const APP_VER="1.97 du 05/12/2026";
+const APP_VER="1.98 du 05/12/2026";
 function show(id,push,keep){
  const isEv=/^ev-/.test(id);if(!isEv&&!views[id]) id="accueil"; cur=id;
  main.innerHTML=`<section>${id==='accueil'?'':'<div class="bigt"><img src="icone-192.png" alt=""><img class="scr" src="titre-script.png" alt="Foyer culturel de Jozerand"><span class="bt"><span class="bt1">Foyer culturel</span><span class="bt2">de Jozerand</span></span></div>'}${isEv?evPage(id.slice(3)):views[id]()}<p class="appver">Appli du Foyer · version ${APP_VER}<br>Fait par J.BIANCHI</p></section>`;
@@ -931,7 +931,7 @@ const SH=(t,more)=>`<div class="sh"><h3>${t}</h3>${more?`<button class="sh-more"
 /* A — Magazine : vedette + carrousel horizontal + tuiles */
 views.accueil=()=>{const l=UP(),e=l[0];let h=HEAD()+`<div class="jov1"><span class="sp">✨</span><b>Bienvenue au Foyer</b><span class="wave">👋</span><span class="sp">✨</span></div><div class="tick" role="note" aria-label="Pense-bête : n’oubliez pas, pour cette année 2027, de régler votre cotisation avant le 31 janvier !"><div class="tick-wrap"><div class="tick-in"><span>📌 <b class="pb">Pense-bête :</b> n’oubliez pas, pour cette année 2027, de régler votre <b>cotisation</b> avant le <b>31 janvier</b> !</span><span aria-hidden="true">📌 <b class="pb">Pense-bête :</b> n’oubliez pas, pour cette année 2027, de régler votre <b>cotisation</b> avant le <b>31 janvier</b> !</span></div></div></div>`;
  const I=[["evenements","📅","Agenda","#B4541F"],["resa","🪑","Matériel","#17776B"],["reunions","📝","Réunions","#2D6CB5"],["contact","📞","Contacts","#2E7D32"],["idees","💡","Idées","#D08A00"]];
- h+=`<div class="rond">${I.map(([id,i,t,c])=>`<button data-go="${id}" style="--c:${c}"><span>${i}</span>${t}</button>`).join("")}</div>`;
+
  if(e){const im=IMG(e);h+=`<button class="hero" data-open="${esc(e.id)}">${im?`<img class="hero-img" src="${im}" alt="">`:""}<span class="hero-chip">${accCount(daysTo(e.d))}</span><span class="hero-txt"><small>Prochain évènement</small><b>${esc(e.titre)}</b><span>${esc(accDate(e))}${e.lieu?" · "+esc(e.lieu):""}</span><span class="hero-cta">Voir le détail ›</span></span></button>`}
  if(l.length>1)h+=SH("Et ensuite…","evenements")+`<div class="car">${l.slice(1).map(x=>{const im=IMG(x),p=parts(x.d);return `<button class="car-it" data-open="${esc(x.id)}"><span class="car-img" style="${im?`background-image:url('${im}')`:""}"><span class="car-d"><b>${p.j}</b>${p.m}</span></span><span class="car-t">${esc(x.titre)}</span><span class="car-s">${accCount(daysTo(x.d))}</span></button>`}).join("")}</div>`;
  return h};
