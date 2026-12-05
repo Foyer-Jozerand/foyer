@@ -716,7 +716,7 @@ const tabsEl=document.getElementById("tabs"),main=document.getElementById("main"
 tabsEl.innerHTML=TABS.map(t=>`<button role="tab" data-id="${t.id}"><span class="i" aria-hidden="true">${t.icon}</span>${t.label}</button>`).join("");
 document.getElementById("note").hidden=!STATE.exemple;
 renderAbout();
-const APP_VER="1.98 du 05/12/2026";
+const APP_VER="1.99 du 05/12/2026";
 function show(id,push,keep){
  const isEv=/^ev-/.test(id);if(!isEv&&!views[id]) id="accueil"; cur=id;
  main.innerHTML=`<section>${id==='accueil'?'':'<div class="bigt"><img src="icone-192.png" alt=""><img class="scr" src="titre-script.png" alt="Foyer culturel de Jozerand"><span class="bt"><span class="bt1">Foyer culturel</span><span class="bt2">de Jozerand</span></span></div>'}${isEv?evPage(id.slice(3)):views[id]()}<p class="appver">Appli du Foyer · version ${APP_VER}<br>Fait par J.BIANCHI</p></section>`;
@@ -1153,4 +1153,28 @@ document.addEventListener("click",e=>{const a=e.target.closest("a.crbtn");if(!a)
 })();
 </script>
 <style id="sheet-css">.sheet-note{margin:0 0 14px;padding:10px 14px;border-radius:14px;background:#EEF5FF;border:1.5px solid #B9D3F5;font:500 13.5px/1.4 "DM Sans",sans-serif;color:#24405F}.sheet-note a{color:#1E5BB0}</style>
+<style id="swipe-css">@keyframes swl{from{transform:translateX(46px);opacity:.25}to{transform:none;opacity:1}}@keyframes swr{from{transform:translateX(-46px);opacity:.25}to{transform:none;opacity:1}}
+main.sw-l>section{animation:swl .24s ease-out}main.sw-r>section{animation:swr .24s ease-out}
+@media (prefers-reduced-motion:reduce){main.sw-l>section,main.sw-r>section{animation:none}}</style>
+<script id="swipe-js">
+(function(){
+ let x0=0,y0=0,t0=0,ok=false;
+ const skip=el=>el&&el.closest&&el.closest('input,textarea,select,dialog,#muv,#nask,#ptr,.tick,iframe,.reorder,.ticker,[data-noswipe]');
+ document.addEventListener("touchstart",e=>{
+  if(e.touches.length!==1||document.querySelector("dialog[open]")||document.getElementById("muv")||document.getElementById("nask")||skip(e.target)){ok=false;return}
+  const t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=Date.now();ok=true},{passive:true});
+ document.addEventListener("touchend",e=>{
+  if(!ok)return;ok=false;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;
+  if(Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)*0.6||Date.now()-t0>800)return;
+  if(x0<22||x0>innerWidth-22)return;
+  let id=String(cur||"accueil");
+  if(id.startsWith("ev-")){if(dx>0){go("evenements","r")}return}
+  if(id==="notifs")id="accueil";
+  const k=TABS.findIndex(x=>x.id===id);if(k<0)return;
+  const n=k+(dx<0?1:-1);if(n<0||n>=TABS.length)return;
+  go(TABS[n].id,dx<0?"l":"r")},{passive:true});
+ function go(id,d){show(id,true);main.classList.remove("sw-l","sw-r");void main.offsetWidth;main.classList.add("sw-"+d);setTimeout(()=>main.classList.remove("sw-"+d),300)}
+ try{if(!localStorage.getItem("foyer-swipe-tip")&&("ontouchstart" in window)){setTimeout(()=>{if(!document.querySelector("dialog[open]")&&!document.getElementById("nask")&&!document.getElementById("gate")){say("Astuce : glissez le doigt vers la gauche ou la droite pour changer de rubrique 👉");localStorage.setItem("foyer-swipe-tip","1")}},4000)}}catch(e){}
+})();
+</script>
 </body></html>
