@@ -714,7 +714,7 @@ const tabsEl=document.getElementById("tabs"),main=document.getElementById("main"
 tabsEl.innerHTML=TABS.map(t=>`<button role="tab" data-id="${t.id}"><span class="i" aria-hidden="true">${t.icon}</span>${t.label}</button>`).join("");
 document.getElementById("note").hidden=!STATE.exemple;
 renderAbout();
-const APP_VER="2.02 du 06/12/2026";
+const APP_VER="2.03 du 06/12/2026";
 function show(id,push,keep){
  const isEv=/^ev-/.test(id);if(!isEv&&!views[id]) id="accueil"; cur=id;
  main.innerHTML=`<section>${id==='accueil'?'':'<div class="bigt"><img src="icone-192.png" alt=""><img class="scr" src="titre-script.png" alt="Foyer culturel de Jozerand"><span class="bt"><span class="bt1">Foyer culturel</span><span class="bt2">de Jozerand</span></span></div>'}${isEv?evPage(id.slice(3)):views[id]()}<p class="appver">Appli du Foyer · version ${APP_VER}<br>Fait par J.BIANCHI</p></section>`;
@@ -1157,7 +1157,7 @@ main.sw-l>section{animation:swl .26s cubic-bezier(.2,.8,.2,1)}main.sw-r>section{
 <script id="swipe-js">
 (function(){
  let x0=0,y0=0,dx=0,dy=0,t0=0,on=false,lock="",block=0,sec=null;
- const hard=el=>el&&el.closest&&el.closest('select,dialog,#muv,#nask,#ptr,.tick,iframe,.reorder,[data-noswipe],input[type=range]');
+ const hard=el=>el&&el.closest&&(el.closest('select,dialog,#muv,#nask,#ptr,.tick,iframe,[data-noswipe],input[type=range]')||(typeof ADMIN!=="undefined"&&ADMIN&&el.closest('.reorder')));
  const typing=el=>el&&el===document.activeElement&&/^(INPUT|TEXTAREA)$/.test(el.tagName);
  function curId(){let id=String(cur||"accueil");if(id==="notifs")id="accueil";return id}
  function target(d){const id=curId();if(id.startsWith("ev-"))return d>0?"evenements":null;const k=TABS.findIndex(x=>x.id===id);if(k<0)return null;const n=k+(d<0?1:-1);return(n<0||n>=TABS.length)?null:TABS[n].id}
