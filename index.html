@@ -592,6 +592,13 @@ async function loadParts(id){
  const key=(e.titre+" ("+longDate(e.d)+")").trim();
  try{const rows=(await partRows()).filter(x=>(x[0]||"").trim()===key&&(x[1]||"").trim());
   if(cur!=="ev-"+id)return;
+  try{let last={};try{last=JSON.parse(localStorage.getItem("foyer-insc")||"{}")}catch(x){}
+   const M=mesInsc(),me=M[key]||null,nm=me?me.n:last.n;
+   if(nm){const r=rows.find(x=>nomN(x[1])===nomN(nm));
+    const want=r?{n:r[1].trim(),a:+r[3]||0,e:+r[4]||0,t:(me&&me.t)||last.t||""}:null;
+    if(JSON.stringify(want)!==JSON.stringify(me)){if(want)M[key]=want;else delete M[key];localStorage.setItem("foyer-mes",JSON.stringify(M));
+     const old=main.querySelector(".evbtns");if(old){const reg=old.querySelector(".mesins,[data-repas]:not([data-mod]),button[disabled]");const tmp=document.createElement("div");tmp.innerHTML=insBlock(e);
+      old.querySelectorAll(".mesins,.inslim,[data-repas]:not([data-mod]),button[disabled]").forEach(x=>x.remove());old.prepend(...tmp.childNodes)}}}}catch(x){}
   const manual=(e.participants||[]).map(n=>({n,p:""}));
   const list=rows.map(x=>({n:x[1].trim(),p:(x[2]||"").trim()})).concat(manual);
   const tot=rows.reduce((s,x)=>s+(parseInt(x[2],10)||1),0)+manual.length;
@@ -801,7 +808,7 @@ const tabsEl=document.getElementById("tabs"),main=document.getElementById("main"
 tabsEl.innerHTML=TABS.map(t=>`<button role="tab" data-id="${t.id}"><span class="i" aria-hidden="true">${t.icon}</span>${t.label}</button>`).join("");
 document.getElementById("note").hidden=!STATE.exemple;
 renderAbout();
-const APP_VER="2.22 du 13/12/2026";
+const APP_VER="2.23 du 13/12/2026";
 function show(id,push,keep){
  const isEv=/^ev-/.test(id);if(!isEv&&!views[id]) id="accueil"; cur=id;
  main.innerHTML=`<section>${id==='accueil'?'':'<div class="bigt"><img src="icone-192.png" alt=""><img class="scr" src="titre-script.png" alt="Foyer culturel de Jozerand"><span class="bt"><span class="bt1">Foyer culturel</span><span class="bt2">de Jozerand</span></span></div>'}${isEv?evPage(id.slice(3)):views[id]()}<p class="appver">Appli du Foyer · version ${APP_VER}<br>Fait par J.BIANCHI</p></section>`;
