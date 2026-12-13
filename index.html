@@ -29,11 +29,11 @@ document.documentElement.classList.add("lock");
 (async()=>{const K="foyer-acces",Y=String(new Date().getFullYear()),open=()=>document.documentElement.classList.remove("lock");
  const sha=async s=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode("foyer-jozerand:"+s.trim().toUpperCase())))].map(b=>b.toString(16).padStart(2,"0")).join("");
  let h="";try{const r=await fetch("acces.txt?"+Date.now(),{cache:"no-store"});if(r.ok)h=(await r.text()).trim().toLowerCase()}catch(e){}
- if(!/^[0-9a-f]{64}$/.test(h)){open();return}
+ if(!/^[0-9a-f]{64}$/.test(h)||document.documentElement.classList.contains("noapp")){open();return}
  let saved=null;try{saved=localStorage.getItem(K)}catch(e){}
  if(saved===h+"|"+Y){open();return}
  const why=!saved?"Saisissez le code d’accès du Foyer.":(saved.split("|")[1]!==Y?"Nouvelle année : saisissez le code d’accès "+Y+".":"Le code d’accès a changé. Saisissez le nouveau code.");
- const go=()=>{const g=document.createElement("div");g.id="gate";g.innerHTML='<div class="gb"><img src="icone-512.png" alt=""><h2>Foyer culturel de Jozerand</h2><p>'+why+'</p><input id="gc" type="text" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Code d’accès"><button id="gk">Entrer</button><div class="er" id="ge"></div></div>';document.body.appendChild(g);
+ const go=()=>{if(document.documentElement.classList.contains("noapp")){open();return}const g=document.createElement("div");g.id="gate";g.innerHTML='<div class="gb"><img src="icone-512.png" alt=""><h2>Foyer culturel de Jozerand</h2><p>'+why+'</p><input id="gc" type="text" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Code d’accès"><button id="gk">Entrer</button><div class="er" id="ge"></div></div>';document.body.appendChild(g);
   const inp=g.querySelector("#gc"),chk=async()=>{if(await sha(inp.value)===h){try{localStorage.setItem(K,h+"|"+Y)}catch(e){}g.remove();open()}else{g.querySelector("#ge").textContent="Code incorrect.";inp.select()}};
   g.querySelector("#gk").onclick=chk;inp.onkeydown=e=>{if(e.key==="Enter")chk()};setTimeout(()=>inp.focus(),100)};
  if(document.body)go();else document.addEventListener("DOMContentLoaded",go)})();
@@ -782,7 +782,7 @@ const tabsEl=document.getElementById("tabs"),main=document.getElementById("main"
 tabsEl.innerHTML=TABS.map(t=>`<button role="tab" data-id="${t.id}"><span class="i" aria-hidden="true">${t.icon}</span>${t.label}</button>`).join("");
 document.getElementById("note").hidden=!STATE.exemple;
 renderAbout();
-const APP_VER="2.13 du 13/12/2026";
+const APP_VER="2.14 du 13/12/2026";
 function show(id,push,keep){
  const isEv=/^ev-/.test(id);if(!isEv&&!views[id]) id="accueil"; cur=id;
  main.innerHTML=`<section>${id==='accueil'?'':'<div class="bigt"><img src="icone-192.png" alt=""><img class="scr" src="titre-script.png" alt="Foyer culturel de Jozerand"><span class="bt"><span class="bt1">Foyer culturel</span><span class="bt2">de Jozerand</span></span></div>'}${isEv?evPage(id.slice(3)):views[id]()}<p class="appver">Appli du Foyer · version ${APP_VER}<br>Fait par J.BIANCHI</p></section>`;
