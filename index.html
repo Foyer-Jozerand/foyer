@@ -782,7 +782,7 @@ const tabsEl=document.getElementById("tabs"),main=document.getElementById("main"
 tabsEl.innerHTML=TABS.map(t=>`<button role="tab" data-id="${t.id}"><span class="i" aria-hidden="true">${t.icon}</span>${t.label}</button>`).join("");
 document.getElementById("note").hidden=!STATE.exemple;
 renderAbout();
-const APP_VER="2.12 du 13/12/2026";
+const APP_VER="2.13 du 13/12/2026";
 function show(id,push,keep){
  const isEv=/^ev-/.test(id);if(!isEv&&!views[id]) id="accueil"; cur=id;
  main.innerHTML=`<section>${id==='accueil'?'':'<div class="bigt"><img src="icone-192.png" alt=""><img class="scr" src="titre-script.png" alt="Foyer culturel de Jozerand"><span class="bt"><span class="bt1">Foyer culturel</span><span class="bt2">de Jozerand</span></span></div>'}${isEv?evPage(id.slice(3)):views[id]()}<p class="appver">Appli du Foyer · version ${APP_VER}<br>Fait par J.BIANCHI</p></section>`;
@@ -1247,6 +1247,34 @@ main.sw-l>section{animation:swl .26s cubic-bezier(.2,.8,.2,1)}main.sw-r>section{
  document.addEventListener("touchcancel",end,{passive:true,capture:true});
  document.addEventListener("click",e=>{if(Date.now()<block){e.preventDefault();e.stopPropagation()}},true);
  try{if(!localStorage.getItem("foyer-swipe-tip")&&("ontouchstart" in window)){setTimeout(()=>{if(!document.querySelector("dialog[open]")&&!document.getElementById("nask")&&!document.getElementById("gate")){say("Astuce : glissez le doigt vers la gauche ou la droite pour changer de rubrique 👉");localStorage.setItem("foyer-swipe-tip","1")}},4000)}}catch(e){}
+})();
+</script>
+<style id="qui-css">html.blk body>*:not(#blk){display:none!important}#blk{position:fixed;inset:0;z-index:200;background:linear-gradient(180deg,#FFF1E2,#FFE0C4);display:flex;align-items:center;justify-content:center;padding:28px;text-align:center;font-family:"DM Sans",system-ui,sans-serif}#blk img{width:120px;height:120px;border-radius:28px;margin-bottom:16px;box-shadow:0 10px 26px rgba(120,50,10,.25)}#blk h2{font:800 21px Poppins,system-ui,sans-serif;color:#B4441A;margin:0 0 8px}#blk p{color:#6B5F57;margin:0;font-size:16px;line-height:1.4}
+#qui{position:fixed;inset:0;z-index:150;background:rgba(40,20,10,.45);display:flex;align-items:center;justify-content:center;padding:22px}#qui .qb{background:#fff;border-radius:24px;padding:22px 20px 18px;max-width:360px;width:100%;box-shadow:0 18px 40px rgba(0,0,0,.25);text-align:center;font-family:"DM Sans",system-ui,sans-serif}#qui h3{font:800 21px Poppins,system-ui,sans-serif;color:#B4441A;margin:0 0 6px}#qui p{color:#4a3f38;margin:0 0 12px;font-size:15.5px;line-height:1.35}#qui input{width:100%;box-sizing:border-box;font-size:18px;padding:12px 14px;border:1.5px solid #E7CDB8;border-radius:14px;outline:none}#qui input:focus{border-color:#E07A3A}#qui .ok{width:100%;margin-top:12px;font:700 17px "DM Sans",sans-serif;padding:13px;border:0;border-radius:999px;background:linear-gradient(135deg,#F2853F,#C2501A);color:#fff}#qui .sk{margin-top:6px;background:none;border:0;color:#8a7a70;font:600 14.5px "DM Sans",sans-serif;padding:8px;text-decoration:underline}#qui small{display:block;color:#8a7a70;margin-top:6px;font-size:12.5px}</style>
+<script id="qui-js">
+(function(){
+ if(window.claude||/claude\.ai|claudeusercontent/.test(location.host))return;
+ const FORM="https://docs.google.com/forms/d/e/1FAIpQLSebIsC9Gq3qSiccGxqBIJUsL4aFIR31XedREuXQJSN8XCj2tQ/formResponse";
+ const LIST="https://docs.google.com/spreadsheets/d/1O5S0XnR7Mfn6dnPvhMSermd_DKYgopitqwQP9_AA91o/gviz/tq?tqx=out:csv&headers=1&sheet="+encodeURIComponent("Accès retirés");
+ const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}};
+ let id=LS("foyer-id");
+ if(!id){const a=new Uint8Array(8);try{crypto.getRandomValues(a)}catch(e){for(let i=0;i<8;i++)a[i]=Math.random()*256}id=[...a].map(b=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b%32]).join("");LS("foyer-id",id)}
+ const ua=navigator.userAgent,dev=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?"iPhone / iPad":/Android/.test(ua)?"Android":"Ordinateur";
+ const send=n=>{try{fetch(FORM,{method:"POST",mode:"no-cors",body:new URLSearchParams({"entry.2074860729":n,"entry.1825379664":id,"entry.371457611":dev})}).catch(()=>{})}catch(e){}};
+ const lock=()=>{if(document.getElementById("blk"))return;const go=()=>{const d=document.createElement("div");d.id="blk";d.innerHTML='<div><img src="icone-512.png" alt=""><h2>Accès retiré</h2><p>Votre accès à l’appli du Foyer culturel de Jozerand a été retiré.<br>Pour toute question, contactez le bureau du Foyer.</p></div>';document.body.appendChild(d);document.documentElement.classList.add("blk")};if(document.body)go();else document.addEventListener("DOMContentLoaded",go)};
+ if(LS("foyer-bloque")==="1")lock();
+ const check=()=>fetch(LIST+"&_="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():null).then(t=>{if(t==null||/<html/i.test(t))return;const ids=t.split(/\r?\n/).map(x=>x.replace(/"/g,"").trim().toUpperCase()).filter(Boolean);
+   if(ids.includes(id)){LS("foyer-bloque","1");lock()}else if(LS("foyer-bloque")==="1"){LS("foyer-bloque",null);location.reload()}}).catch(()=>{});
+ check();document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});
+ const ask=()=>{if(LS("foyer-qui")||document.getElementById("blk"))return;
+  if(document.documentElement.classList.contains("lock")||document.getElementById("install-gate")||document.getElementById("nask")||!document.body){setTimeout(ask,1500);return}
+  const q=document.createElement("div");q.id="qui";q.innerHTML='<div class="qb" role="dialog" aria-modal="true" aria-labelledby="quiT"><h3 id="quiT">Bienvenue ! 👋</h3><p>Pour que le bureau sache qui utilise l’appli, indiquez votre <b>nom et prénom</b>.</p><input id="quiN" type="text" autocomplete="name" placeholder="Nom et prénom" aria-label="Nom et prénom"><button class="ok" id="quiOk">Valider</button><button class="sk" id="quiSk">Passer</button><small>Votre nom est transmis uniquement au bureau du Foyer.</small></div>';
+  document.body.appendChild(q);const inp=q.querySelector("#quiN");
+  const done=n=>{send(n);LS("foyer-qui","1");q.remove()};
+  q.querySelector("#quiOk").onclick=()=>{const n=inp.value.trim();if(!n){inp.focus();inp.placeholder="Écrivez votre nom ici";return}done(n)};
+  inp.onkeydown=e=>{if(e.key==="Enter")q.querySelector("#quiOk").click()};
+  q.querySelector("#quiSk").onclick=()=>done("(non renseigné)")};
+ setTimeout(ask,2500);
 })();
 </script>
 </body></html>
