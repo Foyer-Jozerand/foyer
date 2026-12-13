@@ -13,11 +13,15 @@
  let steps;
  if(ios&&(!safari||inapp))steps=`<li>Copiez ce lien : <b>foyer-jozerand.github.io/foyer</b></li><li>Ouvrez l’application <b>Safari</b> et collez le lien dans la barre d’adresse.</li><li>Suivez ensuite les instructions qui s’affichent.</li>`;
  else if(ios)steps=`<li>Touchez le bouton <b>Partager</b> <span aria-hidden="true">⬆️</span> en bas (ou en haut) de Safari.</li><li>Faites défiler et touchez <b>« Sur l’écran d’accueil »</b>.</li><li>Touchez <b>Ajouter</b>.</li><li>Fermez Safari et ouvrez l’appli <b>Foyer</b> depuis votre écran d’accueil.</li>`;
- else if(android)steps=`<li>Touchez le bouton <b>Installer l’application</b> ci-dessous.</li><li>Sinon : menu <b>⋮</b> de Chrome, puis <b>« Installer l’application »</b> ou <b>« Ajouter à l’écran d’accueil »</b>.</li><li>Ouvrez ensuite l’appli <b>Foyer</b> depuis votre écran d’accueil.</li>`;
- else steps=`<li>Cliquez sur le bouton <b>Installer l’application</b> ci-dessous.</li><li>Sinon, dans Chrome ou Edge : l’icône d’installation <b>⊕</b> à droite de la barre d’adresse, ou le menu <b>⋮</b> → <b>« Installer… »</b>.</li><li>L’appli <b>Foyer</b> s’ouvre alors dans sa propre fenêtre.</li>`;
+ else if(android){const sam=/SamsungBrowser/.test(ua),ff=/Firefox/.test(ua);
+  steps=()=>inapp?`<li>Touchez le menu <b>⋮</b> en haut à droite, puis <b>« Ouvrir dans Chrome »</b> (ou « Ouvrir dans le navigateur »).</li><li>Suivez ensuite les instructions qui s’affichent.</li>`
+   :ev?`<li>Touchez le bouton <b>📲 Installer l’application</b> ci-dessus, puis <b>Installer</b>.</li><li>Ouvrez ensuite l’appli <b>Foyer</b> depuis votre écran d’accueil.</li>`
+   :sam?`<li>Touchez le menu <b>≡</b> en bas à droite.</li><li>Touchez <b>« Ajouter page à »</b>, puis <b>« Écran d’accueil »</b>.</li><li>Ouvrez ensuite l’appli <b>Foyer</b> depuis votre écran d’accueil.</li>`
+   :`<li>Touchez le menu <b>⋮</b> de votre navigateur (en haut ou en bas à droite).</li><li>Touchez <b>« Installer l’application »</b> ou <b>« Ajouter à l’écran d’accueil »</b>.</li><li>Ouvrez ensuite l’appli <b>Foyer</b> depuis votre écran d’accueil.</li>`}
+ else steps=()=>ev?`<li>Cliquez sur le bouton <b>📲 Installer l’application</b> ci-dessus.</li><li>L’appli <b>Foyer</b> s’ouvre alors dans sa propre fenêtre.</li>`:`<li>Dans Chrome ou Edge : cliquez sur l’icône d’installation <b>⊕</b> à droite de la barre d’adresse, ou sur le menu <b>⋮</b> → <b>« Installer… »</b>.</li><li>L’appli <b>Foyer</b> s’ouvre alors dans sa propre fenêtre.</li>`;
  let ev=null;
  const draw=()=>{let g=document.getElementById("install-gate");if(!g){g=document.createElement("div");g.id="install-gate";document.body.appendChild(g)}
-  g.innerHTML=`<div class="ib"><img src="icone-512.png" alt=""><h2>Installez l’appli du Foyer</h2><p>L’appli du Foyer culturel de Jozerand s’utilise uniquement depuis votre écran d’accueil.</p>${ev?`<button class="bt" id="ig-btn">📲 Installer l’application</button>`:""}<ol>${steps}</ol><small>C’est gratuit et ne prend que quelques secondes.</small></div>`;
+  g.innerHTML=`<div class="ib"><img src="icone-512.png" alt=""><h2>Installez l’appli du Foyer</h2><p>L’appli du Foyer culturel de Jozerand s’utilise uniquement depuis votre écran d’accueil.</p>${ev?`<button class="bt" id="ig-btn">📲 Installer l’application</button>`:""}<ol>${typeof steps==="function"?steps():steps}</ol><small>C’est gratuit et ne prend que quelques secondes.</small><small style="margin-top:6px">${ios?"Sur iPhone et iPad, l’installation se fait avec Safari.":android?"Fonctionne avec tous les téléphones Android (Samsung, Xiaomi, Oppo, Google…).":""}</small></div>`;
   const b=document.getElementById("ig-btn");if(b)b.onclick=async()=>{try{ev.prompt();await ev.userChoice}catch(e){}}};
  window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e;draw()});
  window.addEventListener("appinstalled",()=>{const g=document.getElementById("install-gate");if(g)g.querySelector("p").textContent="Appli installée ! Ouvrez-la maintenant depuis votre écran d’accueil ou votre bureau."});
@@ -782,7 +786,7 @@ const tabsEl=document.getElementById("tabs"),main=document.getElementById("main"
 tabsEl.innerHTML=TABS.map(t=>`<button role="tab" data-id="${t.id}"><span class="i" aria-hidden="true">${t.icon}</span>${t.label}</button>`).join("");
 document.getElementById("note").hidden=!STATE.exemple;
 renderAbout();
-const APP_VER="2.14 du 13/12/2026";
+const APP_VER="2.15 du 13/12/2026";
 function show(id,push,keep){
  const isEv=/^ev-/.test(id);if(!isEv&&!views[id]) id="accueil"; cur=id;
  main.innerHTML=`<section>${id==='accueil'?'':'<div class="bigt"><img src="icone-192.png" alt=""><img class="scr" src="titre-script.png" alt="Foyer culturel de Jozerand"><span class="bt"><span class="bt1">Foyer culturel</span><span class="bt2">de Jozerand</span></span></div>'}${isEv?evPage(id.slice(3)):views[id]()}<p class="appver">Appli du Foyer · version ${APP_VER}<br>Fait par J.BIANCHI</p></section>`;
