@@ -590,7 +590,7 @@ function evPage(id){
  const back=`<button class="b back" data-back>← Retour à l’accueil</button>`;
  if(!e)return `<div class="evpage">${back}<p class="empty">Cet évènement n’existe plus.</p></div>`;
  const reg=e.inscription||mailtoUrl(e),ps=e.participants||[];
- const FORM="https://docs.google.com/forms/d/e/1FAIpQLScmJyFOePeDgY7MRW3rjKU6cbbgTnV_TlvNMYIdMALC-0uJ3A/viewform",regBtn=/restaurant|repas|menu/i.test(e.titre)?`<button class="b main" data-repas="${esc(e.id)}">📝 S’inscrire</button>`:`<a class="b main" href="${esc(e.inscription||(FORM+"?usp=pp_url&entry.341216346="+encodeURIComponent(e.titre+" ("+longDate(e.d)+")")))}" target="_blank" rel="noopener">📝 S’inscrire</a>`;
+ const FORM="https://docs.google.com/forms/d/e/1FAIpQLScmJyFOePeDgY7MRW3rjKU6cbbgTnV_TlvNMYIdMALC-0uJ3A/viewform",regBtn=!e.inscription?`<button class="b main" data-repas="${esc(e.id)}">📝 S’inscrire</button>`:`<a class="b main" href="${esc(e.inscription||(FORM+"?usp=pp_url&entry.341216346="+encodeURIComponent(e.titre+" ("+longDate(e.d)+")")))}" target="_blank" rel="noopener">📝 S’inscrire</a>`;
  return `<div class="evpage">${back}<h2 style="margin-top:14px">${esc(e.titre)}</h2><p class="meta" style="font-size:16px">${esc(rangeLabel(e))}${e.lieu?" · "+esc(e.lieu):""}</p>${e.tag?`<span class="tag">${esc(e.tag)}</span>`:""}${evTick(e.bandeau)}${affi(e.affiche,e.titre,e)}${e.texte?`<p class="evtxt">${esc(e.texte)}</p>`:""}${fl(e.fichiers)}<div class="evbtns">${regBtn}<button class="b" data-part="1" aria-expanded="false">Voir les participants (${ps.length})</button></div><div id="plist" hidden>${ps.length?ul(ps):`<p class="empty">Aucune inscription enregistrée pour le moment.</p>`}</div>${ADMIN?`<div class="acts"><button class="b" data-act="edit" data-i="${i}" data-k="evenements">Modifier</button><button class="b ko" data-act="del" data-i="${i}" data-k="evenements">Supprimer</button></div>`:""}</div>`;
 }
 const totText=()=>{const n=Object.values(resa).reduce((a,b)=>a+b,0);return n?n+" article"+(n>1?"s":"")+" sélectionné"+(n>1?"s":""):"Aucun matériel sélectionné"};
@@ -786,7 +786,7 @@ const tabsEl=document.getElementById("tabs"),main=document.getElementById("main"
 tabsEl.innerHTML=TABS.map(t=>`<button role="tab" data-id="${t.id}"><span class="i" aria-hidden="true">${t.icon}</span>${t.label}</button>`).join("");
 document.getElementById("note").hidden=!STATE.exemple;
 renderAbout();
-const APP_VER="2.17 du 13/12/2026";
+const APP_VER="2.18 du 13/12/2026";
 function show(id,push,keep){
  const isEv=/^ev-/.test(id);if(!isEv&&!views[id]) id="accueil"; cur=id;
  main.innerHTML=`<section>${id==='accueil'?'':'<div class="bigt"><img src="icone-192.png" alt=""><img class="scr" src="titre-script.png" alt="Foyer culturel de Jozerand"><span class="bt"><span class="bt1">Foyer culturel</span><span class="bt2">de Jozerand</span></span></div>'}${isEv?evPage(id.slice(3)):views[id]()}<p class="appver">Appli du Foyer · version ${APP_VER}<br>Fait par J.BIANCHI</p></section>`;
@@ -1286,11 +1286,11 @@ main.sw-l>section{animation:swl .26s cubic-bezier(.2,.8,.2,1)}main.sw-r>section{
 (function(){
  const FORM="https://docs.google.com/forms/d/e/1FAIpQLScmJyFOePeDgY7MRW3rjKU6cbbgTnV_TlvNMYIdMALC-0uJ3A/formResponse";
  main.addEventListener("click",ev=>{const b=ev.target.closest("[data-repas]");if(!b)return;ev.preventDefault();
-  const e=STATE.evenements.find(x=>x.id===b.dataset.repas);if(!e)return;
+  const e=STATE.evenements.find(x=>x.id===b.dataset.repas);if(!e)return;const R=/restaurant|repas|menu/i.test(e.titre);
   let last={};try{last=JSON.parse(localStorage.getItem("foyer-insc")||"{}")}catch(x){}
   dlg.innerHTML=`<h3>Inscription – ${esc(e.titre)}</h3><p class="meta">${esc(longDate(e.d))}${e.lieu?" · "+esc(e.lieu):""}</p><div class="rp">
   <label for="rpN">Nom et prénom</label><input id="rpN" autocomplete="name" value="${esc(last.n||"")}">
-  <div class="nb"><div><label for="rpA">Nombre de menus adultes</label><input id="rpA" type="number" inputmode="numeric" min="0" value="1"></div><div><label for="rpE">Nombre de menus enfants</label><input id="rpE" type="number" inputmode="numeric" min="0" value="0"></div></div>
+  <div class="nb"><div><label for="rpA">${R?"Nombre de menus adultes":"Nombre d’adultes"}</label><input id="rpA" type="number" inputmode="numeric" min="0" value="1"></div><div><label for="rpE">${R?"Nombre de menus enfants":"Nombre d’enfants"}</label><input id="rpE" type="number" inputmode="numeric" min="0" value="0"></div></div>
   <div id="rpS" style="margin-top:12px;background:#FFF4CC;border-radius:12px;padding:9px 12px;font-weight:800;text-align:center">👥 Total : 1 personne</div>
   <label for="rpT">Téléphone</label><input id="rpT" type="tel" autocomplete="tel" value="${esc(last.t||"")}"><div class="er" id="rpR"></div></div>
   <div class="acts"><button class="b" id="rpX">Annuler</button><button class="b main" id="rpOk">✓ Valider l’inscription</button></div>`;
@@ -1298,12 +1298,12 @@ main.sw-l>section{animation:swl .26s cubic-bezier(.2,.8,.2,1)}main.sw-r>section{
   const upd=()=>{const n=Math.max(0,parseInt(dlg.querySelector("#rpA").value,10)||0)+Math.max(0,parseInt(dlg.querySelector("#rpE").value,10)||0);dlg.querySelector("#rpS").textContent="👥 Total : "+n+" personne"+(n>1?"s":"")};
   dlg.querySelector("#rpA").oninput=upd;dlg.querySelector("#rpE").oninput=upd;upd();
   dlg.querySelector("#rpX").onclick=()=>dlg.close();
-  dlg.querySelector("#rpOk").onclick=()=>{const n=dlg.querySelector("#rpN").value.trim(),a=Math.max(0,parseInt(dlg.querySelector("#rpA").value,10)||0),en=Math.max(0,parseInt(dlg.querySelector("#rpE").value,10)||0),t=dlg.querySelector("#rpT").value.trim(),R=dlg.querySelector("#rpR");
-   if(!n){R.textContent="Indiquez votre nom et prénom.";dlg.querySelector("#rpN").focus();return}
-   if(a+en<1){R.textContent="Indiquez au moins un menu.";return}
+  dlg.querySelector("#rpOk").onclick=()=>{const n=dlg.querySelector("#rpN").value.trim(),a=Math.max(0,parseInt(dlg.querySelector("#rpA").value,10)||0),en=Math.max(0,parseInt(dlg.querySelector("#rpE").value,10)||0),t=dlg.querySelector("#rpT").value.trim(),Er=dlg.querySelector("#rpR");
+   if(!n){Er.textContent="Indiquez votre nom et prénom.";dlg.querySelector("#rpN").focus();return}
+   if(a+en<1){Er.textContent=R?"Indiquez au moins un menu.":"Indiquez au moins une personne.";return}
    try{fetch(FORM,{method:"POST",mode:"no-cors",body:new URLSearchParams({"entry.341216346":e.titre+" ("+longDate(e.d)+")","entry.549881235":n,"entry.1031484017":String(a),"entry.361337260":String(en),"entry.591270637":t})}).catch(()=>{})}catch(x){}
    try{localStorage.setItem("foyer-insc",JSON.stringify({n,t}))}catch(x){}
-   dlg.innerHTML=`<h3>Inscription envoyée 🎉</h3><p style="background:#E7F5EE;color:#1E6B45;border-radius:12px;padding:10px 12px;font-weight:700">✓ ${esc(n)} : ${a} menu${a>1?"s":""} adulte${a>1?"s":""}${en?` + ${en} menu${en>1?"s":""} enfant${en>1?"s":""}`:""}<br>👥 ${a+en} personne${a+en>1?"s":""} au total</p><p>Le bureau a été prévenu. Merci et à bientôt !</p><div class="acts"><button class="b main" id="rpF">Fermer</button></div>`;
+   dlg.innerHTML=`<h3>Inscription envoyée 🎉</h3><p style="background:#E7F5EE;color:#1E6B45;border-radius:12px;padding:10px 12px;font-weight:700">✓ ${esc(n)} : ${a} ${R?"menu"+(a>1?"s":"")+" ":""}adulte${a>1?"s":""}${en?` + ${en} ${R?"menu"+(en>1?"s":"")+" ":""}enfant${en>1?"s":""}`:""}<br>👥 ${a+en} personne${a+en>1?"s":""} au total</p><p>Le bureau a été prévenu. Merci et à bientôt !</p><div class="acts"><button class="b main" id="rpF">Fermer</button></div>`;
    dlg.querySelector("#rpF").onclick=()=>dlg.close();
    setTimeout(()=>{try{if(typeof _partsCache!=="undefined")_partsCache=null;loadParts(e.id)}catch(x){}},5000)}});
 })();
