@@ -541,11 +541,16 @@ const rangeLabel=e=>{const f=d=>{const [y,m,j]=d.split("-").map(Number);return n
 const gcalUrl=e=>{const c=x=>x.replace(/-/g,""),l=(e.d2&&e.d2>e.d)?e.d2:e.d,[y,m,j]=l.split("-").map(Number),end=new Date(Date.UTC(y,m-1,j+1)).toISOString().slice(0,10).replace(/-/g,"");return "https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(e.titre)+"&dates="+c(e.d)+"/"+end+"&details="+encodeURIComponent((e.texte||"")+"\n\nFoyer culturel de Jozerand")+"&location="+encodeURIComponent(e.lieu||"")};
 const mailtoUrl=e=>{const c=STATE.contact||{};if(!c.mail)return "";return "mailto:"+c.mail+"?subject="+encodeURIComponent("Inscription : "+e.titre+" ("+longDate(e.d)+")")+"&body="+encodeURIComponent("Bonjour,\n\nJe souhaite m’inscrire à « "+e.titre+" ».\n\nNom :\nNombre de personnes :\n\nMerci.")};
 
-const PART_CSV="https://docs.google.com/spreadsheets/d/e/2PACX-1vTC5tRKZXfFL1M7qy7gtPe-rWExvKOzI4Uh1UggDqbfmBqaK2CW6t8chrAL8PzJnRyqzfi3vaPRoodQ/pub?gid=688819959&single=true&output=csv";
+const PART_CSV="https://docs.google.com/spreadsheets/d/1O5S0XnR7Mfn6dnPvhMSermd_DKYgopitqwQP9_AA91o/gviz/tq?tqx=out:csv&headers=1&sheet=Participants";
 function csvRows(t){const R=[];let r=[],f="",q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===","){r.push(f);f=""}else if(c==="\n"){r.push(f.replace(/\r$/,""));R.push(r);r=[];f=""}else f+=c}if(f||r.length){r.push(f.replace(/\r$/,""));R.push(r)}return R}
 
 let _partsCache=null;
-async function partRows(){if(_partsCache&&Date.now()-_partsCache.t<60000)return _partsCache.rows;const r=await fetch(PART_CSV+"&t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const rows=csvRows(await r.text()).slice(1);_partsCache={t:Date.now(),rows};return rows}
+async function partRows(){if(_partsCache&&Date.now()-_partsCache.t<60000)return _partsCache.rows;const r=await fetch(PART_CSV+"&t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const rows=csvRows(await r.text()).slice(1).filter(x=>(x[0]||"").trim());
+ let pend=[];try{pend=JSON.parse(localStorage.getItem("foyer-insc-pend")||"[]")}catch(x){}
+ pend=pend.filter(p=>Date.now()-p.t<20*60000&&!rows.some(x=>(x[0]||"").trim()===p.k&&(x[1]||"").trim().toLowerCase()===p.n.toLowerCase()));
+ try{localStorage.setItem("foyer-insc-pend",JSON.stringify(pend))}catch(x){}
+ pend.forEach(p=>rows.push([p.k,p.n,String(p.a+p.e),String(p.a),String(p.e)]));
+ _partsCache={t:Date.now(),rows};return rows}
 async function loadCounts(){
  paintCounts([]);
  try{const rows=await partRows();if(cur!=="evenements")return;paintCounts(rows)}catch(err){}
@@ -786,7 +791,7 @@ const tabsEl=document.getElementById("tabs"),main=document.getElementById("main"
 tabsEl.innerHTML=TABS.map(t=>`<button role="tab" data-id="${t.id}"><span class="i" aria-hidden="true">${t.icon}</span>${t.label}</button>`).join("");
 document.getElementById("note").hidden=!STATE.exemple;
 renderAbout();
-const APP_VER="2.18 du 13/12/2026";
+const APP_VER="2.19 du 13/12/2026";
 function show(id,push,keep){
  const isEv=/^ev-/.test(id);if(!isEv&&!views[id]) id="accueil"; cur=id;
  main.innerHTML=`<section>${id==='accueil'?'':'<div class="bigt"><img src="icone-192.png" alt=""><img class="scr" src="titre-script.png" alt="Foyer culturel de Jozerand"><span class="bt"><span class="bt1">Foyer culturel</span><span class="bt2">de Jozerand</span></span></div>'}${isEv?evPage(id.slice(3)):views[id]()}<p class="appver">Appli du Foyer · version ${APP_VER}<br>Fait par J.BIANCHI</p></section>`;
@@ -1303,9 +1308,11 @@ main.sw-l>section{animation:swl .26s cubic-bezier(.2,.8,.2,1)}main.sw-r>section{
    if(a+en<1){Er.textContent=R?"Indiquez au moins un menu.":"Indiquez au moins une personne.";return}
    try{fetch(FORM,{method:"POST",mode:"no-cors",body:new URLSearchParams({"entry.341216346":e.titre+" ("+longDate(e.d)+")","entry.549881235":n,"entry.1031484017":String(a),"entry.361337260":String(en),"entry.591270637":t})}).catch(()=>{})}catch(x){}
    try{localStorage.setItem("foyer-insc",JSON.stringify({n,t}))}catch(x){}
+   try{const P=JSON.parse(localStorage.getItem("foyer-insc-pend")||"[]");P.push({k:(e.titre+" ("+longDate(e.d)+")").trim(),n,a,e:en,t:Date.now()});localStorage.setItem("foyer-insc-pend",JSON.stringify(P))}catch(x){}
+   _partsCache=null;
    dlg.innerHTML=`<h3>Inscription envoyée 🎉</h3><p style="background:#E7F5EE;color:#1E6B45;border-radius:12px;padding:10px 12px;font-weight:700">✓ ${esc(n)} : ${a} ${R?"menu"+(a>1?"s":"")+" ":""}adulte${a>1?"s":""}${en?` + ${en} ${R?"menu"+(en>1?"s":"")+" ":""}enfant${en>1?"s":""}`:""}<br>👥 ${a+en} personne${a+en>1?"s":""} au total</p><p>Le bureau a été prévenu. Merci et à bientôt !</p><div class="acts"><button class="b main" id="rpF">Fermer</button></div>`;
    dlg.querySelector("#rpF").onclick=()=>dlg.close();
-   setTimeout(()=>{try{if(typeof _partsCache!=="undefined")_partsCache=null;loadParts(e.id)}catch(x){}},5000)}});
+   setTimeout(()=>{try{loadParts(e.id)}catch(x){}},300)}});
 })();
 </script>
 </body></html>
