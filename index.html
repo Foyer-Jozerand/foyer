@@ -618,7 +618,7 @@ function evPage(id){
  if(!e)return `<div class="evpage">${back}<p class="empty">Cet évènement n’existe plus.</p></div>`;
  const reg=e.inscription||mailtoUrl(e),ps=e.participants||[];
  const FORM="https://docs.google.com/forms/d/e/1FAIpQLScmJyFOePeDgY7MRW3rjKU6cbbgTnV_TlvNMYIdMALC-0uJ3A/viewform",regBtn=!e.inscription?insBlock(e):`<a class="b main" href="${esc(e.inscription||(FORM+"?usp=pp_url&entry.341216346="+encodeURIComponent(e.titre+" ("+longDate(e.d)+")")))}" target="_blank" rel="noopener">📝 S’inscrire</a>`;
- return `<div class="evpage">${back}<h2 style="margin-top:14px">${esc(e.titre)}</h2><p class="meta" style="font-size:16px">${esc(rangeLabel(e))}${e.lieu?" · "+esc(e.lieu):""}${itin(e)}</p>${e.tag?`<span class="tag">${esc(e.tag)}</span>`:""}${evTick(evClos(e)?"":e.bandeau)}${affi(e.affiche,e.titre,e)}${e.texte?`<p class="evtxt">${esc(e.texte)}</p>`:""}${fl(e.fichiers)}<div class="evbtns">${regBtn}<button class="b" data-part="1" aria-expanded="false">Voir les participants (${ps.length})</button></div><div id="plist" hidden>${ps.length?ul(ps):`<p class="empty">Aucune inscription enregistrée pour le moment.</p>`}</div>${ADMIN?`<div class="acts"><button class="b" data-act="edit" data-i="${i}" data-k="evenements">Modifier</button><button class="b ko" data-act="del" data-i="${i}" data-k="evenements">Supprimer</button></div>`:""}</div>`;
+ return `<div class="evpage">${back}<h2 style="margin-top:14px">${esc(e.titre)}</h2><p class="meta" style="font-size:16px">${esc(rangeLabel(e))}${e.lieu?" · "+esc(e.lieu):""}${itin(e)}</p>${e.tag?`<span class="tag">${esc(e.tag)}</span>`:""}${evTick(evClos(e)?"":e.bandeau)}${affi(e.affiche,e.titre,e)}${e.texte?`<p class="evtxt">${esc(e.texte)}</p>`:""}${fl(e.fichiers)}<div class="evbtns">${regBtn}<button class="b" data-part="1" aria-expanded="false">Voir les participants (${ps.length})</button></div><div id="plist" hidden>${ps.length?ul(ps):`<p class="empty">Aucune inscription enregistrée pour le moment.</p>`}</div>${typeof phBlock==="function"?phBlock(e):""}${ADMIN?`<div class="acts"><button class="b" data-act="edit" data-i="${i}" data-k="evenements">Modifier</button><button class="b ko" data-act="del" data-i="${i}" data-k="evenements">Supprimer</button></div>`:""}</div>`;
 }
 const totText=()=>{const n=Object.values(resa).reduce((a,b)=>a+b,0);return n?n+" article"+(n>1?"s":"")+" sélectionné"+(n>1?"s":""):"Aucun matériel sélectionné"};
 function resaView(){
@@ -813,12 +813,12 @@ const tabsEl=document.getElementById("tabs"),main=document.getElementById("main"
 tabsEl.innerHTML=TABS.map(t=>`<button role="tab" data-id="${t.id}"><span class="i" aria-hidden="true">${t.icon}</span>${t.label}</button>`).join("");
 document.getElementById("note").hidden=!STATE.exemple;
 renderAbout();
-const APP_VER="2.26 du 16/12/2026";
+const APP_VER="2.27 du 22/12/2026";
 function show(id,push,keep){
  const isEv=/^ev-/.test(id);if(!isEv&&!views[id]) id="accueil"; cur=id;
  main.innerHTML=`<section>${id==='accueil'?'':'<div class="bigt"><img src="icone-192.png" alt=""><img class="scr" src="titre-script.png" alt="Foyer culturel de Jozerand"><span class="bt"><span class="bt1">Foyer culturel</span><span class="bt2">de Jozerand</span></span></div>'}${isEv?evPage(id.slice(3)):views[id]()}<p class="appver">Appli du Foyer · version ${APP_VER}<br>Fait par J.BIANCHI</p></section>`;
  {const sb=main.querySelector("section>.sub"),h2=main.querySelector("section>h2");if(sb&&h2&&(sb.compareDocumentPosition(h2)&Node.DOCUMENT_POSITION_FOLLOWING))h2.after(sb)}
- if(isEv)loadParts(id.slice(3));if(id==="evenements")loadCounts();
+ if(isEv){loadParts(id.slice(3));if(typeof loadPhotos==="function")loadPhotos(id.slice(3))}if(id==="evenements")loadCounts();
  const tid=isEv?"evenements":id;document.body.dataset.tab=tid;document.querySelector("header").hidden=tid!=="accueil";if(tid==="accueil")requestAnimationFrame(()=>{const t=document.getElementById("abt"),b=document.getElementById("abtn");if(t&&b)b.hidden=t.classList.contains("open")?false:!(t.scrollHeight>t.clientHeight+1)});
  tabsEl.querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected",b.dataset.id===tid));
  if(id==="materiel"&&msub!=="reservation"){drawMateriel();document.getElementById("q").addEventListener("input",e=>drawMateriel(e.target.value));initDrag()}
@@ -1357,5 +1357,32 @@ main.sw-l>section{animation:swl .26s cubic-bezier(.2,.8,.2,1)}main.sw-r>section{
    dlg.querySelector("#rpF").onclick=()=>{dlg.close();if(cur==="ev-"+e.id)show(cur,false,true)};
    setTimeout(()=>{try{loadParts(e.id)}catch(x){}},300)}});
 })();
+</script>
+<style id="photos-css">.evph{margin-top:18px;background:#FFF8F1;border:1.5px solid #F1DECF;border-radius:18px;padding:14px}.evph h3{margin:0 0 10px;font:800 18px Poppins,sans-serif;color:#B4441A}.phg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.phg button{aspect-ratio:1;border:0;padding:0;border-radius:10px;background:#EFE4DA center/cover no-repeat;cursor:pointer;position:relative}.phg button.wait::after{content:"⏳";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.45);font-size:22px;border-radius:10px}.phg .ph0{grid-column:1/-1;color:#8a7a70;font-size:14.5px;margin:2px 0 6px}.phadd{display:flex!important;align-items:center;justify-content:center;gap:6px;margin-top:10px;cursor:pointer}.phst{text-align:center;font-weight:700;color:#6B5F57;margin-top:6px;min-height:18px;font-size:14px}#viewer .vpar{display:block;color:#8a7a70;font-size:13px;margin:4px 2px 0}</style>
+<script id="photos-js">
+const PHOTOS_URL="https://script.google.com/macros/s/AKfycbyiL6U0aByWlx1lunhBK3TwK9aTzKRjJSGMNrz1RyuMi7ggbXEvkYMwNuUUddRm2NYa/exec";
+function phBlock(e){if(!PHOTOS_URL)return "";return `<div class="evph" data-ph="${esc(e.id)}"><h3>📷 Photos</h3><div class="phg" id="phg"><p class="ph0">Chargement des photos…</p></div><label class="b phadd">➕ Ajouter des photos<input type="file" accept="image/*" multiple hidden id="phIn"></label><div class="phst" id="phSt"></div></div>`}
+const _phCache={};
+function phThumb(id){return "https://drive.google.com/thumbnail?id="+id+"&sz=w600"}
+function phBig(id){return "https://drive.google.com/thumbnail?id="+id+"&sz=w1600"}
+function phPaint(evId){const g=document.getElementById("phg");if(!g||cur!=="ev-"+evId)return;const L=(_phCache[evId]||[]),P=(_phPend[evId]||[]);
+ g.innerHTML=(L.length||P.length)?L.map((p,i)=>`<button data-phv="${i}" style="background-image:url('${phThumb(p.id)}')" aria-label="Photo ${i+1}${p.par?" de "+esc(p.par):""}"></button>`).join("")+P.map(u=>`<button class="wait" disabled style="background-image:url('${u}')" aria-label="Envoi en cours"></button>`).join(""):`<p class="ph0">Pas encore de photo. Soyez le premier à en partager ! 📸</p>`}
+function loadPhotos(evId){if(!PHOTOS_URL)return;
+ fetch(PHOTOS_URL+"?ev="+encodeURIComponent(evId)+"&_="+Date.now(),{credentials:"omit"}).then(r=>r.json()).then(r=>{if(r&&r.ok){_phCache[evId]=r.photos||[];const n=_phCache[evId].length;const base=(evId in _phBase)?_phBase[evId]:n;_phPend[evId]=(_phPend[evId]||[]).slice(Math.max(0,n-base))}phPaint(evId)})
+ .catch(()=>{const g=document.getElementById("phg");if(g&&!(_phCache[evId]||[]).length)g.innerHTML=`<p class="ph0">Photos indisponibles pour le moment.</p>`})}
+const _phPend={},_phBase={};
+function phResize(file){return new Promise((ok,ko)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const M=1600,k=Math.min(1,M/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);const d=c.toDataURL("image/jpeg",0.82);URL.revokeObjectURL(u);ok(d)};im.onerror=()=>{URL.revokeObjectURL(u);ko()};im.src=u})}
+main.addEventListener("change",async ev=>{const inp=ev.target.closest("#phIn");if(!inp)return;const box=inp.closest("[data-ph]"),evId=box.dataset.ph,e=STATE.evenements.find(x=>x.id===evId);if(!e)return;
+ const files=[...inp.files].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|heic|heif|webp)$/i.test(f.name)).slice(0,20);inp.value="";if(!files.length)return;
+ let par="";try{par=(JSON.parse(localStorage.getItem("foyer-insc")||"{}").n)||""}catch(x){}
+ const st=document.getElementById("phSt");_phBase[evId]=(_phCache[evId]||[]).length;_phPend[evId]=_phPend[evId]||[];let ok=0;
+ for(let i=0;i<files.length;i++){if(st)st.textContent=`Envoi de la photo ${i+1} sur ${files.length}…`;
+  try{const d=await phResize(files[i]);_phPend[evId].push(d);phPaint(evId);
+   const rr=await fetch(PHOTOS_URL,{method:"POST",credentials:"omit",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({ev:evId,titre:evKey(e),par,mime:"image/jpeg",data:d.split(",")[1]})}).then(r=>r.json()).catch(()=>({ok:true}));if(rr&&rr.ok)ok++}catch(x){}}
+ if(st)st.textContent=ok?`✓ ${ok} photo${ok>1?"s":""} envoyée${ok>1?"s":""}, merci !`:"L’envoi n’a pas fonctionné, réessayez.";
+ setTimeout(()=>loadPhotos(evId),1500);setTimeout(()=>loadPhotos(evId),6000)});
+main.addEventListener("click",ev=>{const b=ev.target.closest("[data-phv]");if(!b)return;const box=b.closest("[data-ph]"),evId=box.dataset.ph,L=_phCache[evId]||[],i=+b.dataset.phv;const e=STATE.evenements.find(x=>x.id===evId);
+ const v=document.getElementById("viewer");v.innerHTML=`<div class="vh"><b>📷 ${esc(e?e.titre:"Photos")}</b><button class="b" id="vx">Fermer</button></div>`+L.map(p=>`<div><img class="vimg" loading="lazy" src="${phBig(p.id)}" alt="">${p.par?`<span class="vpar">📸 ${esc(p.par)}</span>`:""}</div>`).join("");
+ v.showModal();v.querySelector("#vx").onclick=()=>v.close();const t=v.querySelectorAll(".vimg")[i];if(t)setTimeout(()=>t.scrollIntoView({block:"start"}),60)});
 </script>
 </body></html>
