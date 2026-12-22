@@ -813,12 +813,12 @@ const tabsEl=document.getElementById("tabs"),main=document.getElementById("main"
 tabsEl.innerHTML=TABS.map(t=>`<button role="tab" data-id="${t.id}"><span class="i" aria-hidden="true">${t.icon}</span>${t.label}</button>`).join("");
 document.getElementById("note").hidden=!STATE.exemple;
 renderAbout();
-const APP_VER="2.27 du 22/12/2026";
+const APP_VER="2.28 du 22/12/2026";
 function show(id,push,keep){
  const isEv=/^ev-/.test(id);if(!isEv&&!views[id]) id="accueil"; cur=id;
  main.innerHTML=`<section>${id==='accueil'?'':'<div class="bigt"><img src="icone-192.png" alt=""><img class="scr" src="titre-script.png" alt="Foyer culturel de Jozerand"><span class="bt"><span class="bt1">Foyer culturel</span><span class="bt2">de Jozerand</span></span></div>'}${isEv?evPage(id.slice(3)):views[id]()}<p class="appver">Appli du Foyer · version ${APP_VER}<br>Fait par J.BIANCHI</p></section>`;
  {const sb=main.querySelector("section>.sub"),h2=main.querySelector("section>h2");if(sb&&h2&&(sb.compareDocumentPosition(h2)&Node.DOCUMENT_POSITION_FOLLOWING))h2.after(sb)}
- if(isEv){loadParts(id.slice(3));if(typeof loadPhotos==="function")loadPhotos(id.slice(3))}if(id==="evenements")loadCounts();
+ if(isEv){loadParts(id.slice(3));if(typeof loadPhotos==="function")loadPhotos(id.slice(3))}if(id==="photos"&&typeof loadAllPhotos==="function")loadAllPhotos();if(id==="evenements")loadCounts();
  const tid=isEv?"evenements":id;document.body.dataset.tab=tid;document.querySelector("header").hidden=tid!=="accueil";if(tid==="accueil")requestAnimationFrame(()=>{const t=document.getElementById("abt"),b=document.getElementById("abtn");if(t&&b)b.hidden=t.classList.contains("open")?false:!(t.scrollHeight>t.clientHeight+1)});
  tabsEl.querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected",b.dataset.id===tid));
  if(id==="materiel"&&msub!=="reservation"){drawMateriel();document.getElementById("q").addEventListener("input",e=>drawMateriel(e.target.value));initDrag()}
@@ -1302,7 +1302,7 @@ main.sw-l>section{animation:swl .26s cubic-bezier(.2,.8,.2,1)}main.sw-r>section{
   if(document.documentElement.classList.contains("lock")||document.getElementById("install-gate")||document.getElementById("nask")||!document.body){setTimeout(ask,1500);return}
   const q=document.createElement("div");q.id="qui";q.innerHTML='<div class="qb" role="dialog" aria-modal="true" aria-labelledby="quiT"><h3 id="quiT">Bienvenue ! 👋</h3><p>Pour que le bureau sache qui utilise l’appli, indiquez votre <b>nom et prénom</b>.</p><input id="quiN" type="text" autocomplete="name" placeholder="Nom et prénom" aria-label="Nom et prénom"><button class="ok" id="quiOk">Valider</button><button class="sk" id="quiSk">Passer</button><small>Votre nom est transmis uniquement au bureau du Foyer.</small></div>';
   document.body.appendChild(q);const inp=q.querySelector("#quiN");
-  const done=n=>{send(n);LS("foyer-qui","1");q.remove()};
+  const done=n=>{send(n);LS("foyer-qui","1");if(n&&n!=="(non renseigné)")LS("foyer-nom",n);q.remove()};
   q.querySelector("#quiOk").onclick=()=>{const n=inp.value.trim();if(!n){inp.focus();inp.placeholder="Écrivez votre nom ici";return}done(n)};
   inp.onkeydown=e=>{if(e.key==="Enter")q.querySelector("#quiOk").click()};
   q.querySelector("#quiSk").onclick=()=>done("(non renseigné)")};
@@ -1374,7 +1374,7 @@ const _phPend={},_phBase={};
 function phResize(file){return new Promise((ok,ko)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const M=1600,k=Math.min(1,M/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);const d=c.toDataURL("image/jpeg",0.82);URL.revokeObjectURL(u);ok(d)};im.onerror=()=>{URL.revokeObjectURL(u);ko()};im.src=u})}
 main.addEventListener("change",async ev=>{const inp=ev.target.closest("#phIn");if(!inp)return;const box=inp.closest("[data-ph]"),evId=box.dataset.ph,e=STATE.evenements.find(x=>x.id===evId);if(!e)return;
  const files=[...inp.files].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|heic|heif|webp)$/i.test(f.name)).slice(0,20);inp.value="";if(!files.length)return;
- let par="";try{par=(JSON.parse(localStorage.getItem("foyer-insc")||"{}").n)||""}catch(x){}
+ let par=(typeof phNom==="function")?phNom():"";if(!par&&typeof askNom==="function")par=await askNom();
  const st=document.getElementById("phSt");_phBase[evId]=(_phCache[evId]||[]).length;_phPend[evId]=_phPend[evId]||[];let ok=0;
  for(let i=0;i<files.length;i++){if(st)st.textContent=`Envoi de la photo ${i+1} sur ${files.length}…`;
   try{const d=await phResize(files[i]);_phPend[evId].push(d);phPaint(evId);
@@ -1384,5 +1384,24 @@ main.addEventListener("change",async ev=>{const inp=ev.target.closest("#phIn");i
 main.addEventListener("click",ev=>{const b=ev.target.closest("[data-phv]");if(!b)return;const box=b.closest("[data-ph]"),evId=box.dataset.ph,L=_phCache[evId]||[],i=+b.dataset.phv;const e=STATE.evenements.find(x=>x.id===evId);
  const v=document.getElementById("viewer");v.innerHTML=`<div class="vh"><b>📷 ${esc(e?e.titre:"Photos")}</b><button class="b" id="vx">Fermer</button></div>`+L.map(p=>`<div><img class="vimg" loading="lazy" src="${phBig(p.id)}" alt="">${p.par?`<span class="vpar">📸 ${esc(p.par)}</span>`:""}</div>`).join("");
  v.showModal();v.querySelector("#vx").onclick=()=>v.close();const t=v.querySelectorAll(".vimg")[i];if(t)setTimeout(()=>t.scrollIntoView({block:"start"}),60)});
+</script><style id="photos2-css">.pha{margin:14px 0 18px}.pha-h{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;background:none;border:0;padding:0 2px 8px;text-align:left;cursor:pointer;font:inherit;color:inherit}.pha-h b{display:block;font:800 17px Poppins,sans-serif;color:#B4441A}.pha-h small{color:#8a7a70;font-size:13.5px}.pha-h i{font-style:normal;color:#B4441A;font-weight:800;font-size:20px}.phmore{background:#F4EAE1!important;font:800 16px Poppins,sans-serif;color:#B4441A}nav button{min-width:0}@media (max-width:520px){nav{padding-left:2px!important;padding-right:2px!important}nav button{font-size:10px!important;letter-spacing:-.3px;padding:7px 0!important;flex:1 1 0!important;overflow:hidden;white-space:nowrap}nav button span.i{font-size:21px}nav button[data-id="evenements"]{letter-spacing:-.85px;font-size:9.6px!important}}</style>
+<script id="photos2-js">
+TABS.splice(2,0,{id:"photos",label:"Photos",icon:"📷"});
+tabsEl.innerHTML=TABS.map(t=>`<button role="tab" data-id="${t.id}"><span class="i" aria-hidden="true">${t.icon}</span>${t.label}</button>`).join("");
+tabsEl.querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected",b.dataset.id===(document.body.dataset.tab||"accueil")));
+function phNom(){try{const n=localStorage.getItem("foyer-nom");if(n)return n;const i=JSON.parse(localStorage.getItem("foyer-insc")||"{}");if(i.n)return i.n;const M=JSON.parse(localStorage.getItem("foyer-mes")||"{}");for(const k in M)if(M[k]&&M[k].n)return M[k].n}catch(x){}return ""}
+function askNom(){return new Promise(res=>{dlg.innerHTML=`<h3>Votre nom</h3><p>Il sera affiché sous vos photos.</p><div class="rp"><input id="pnN" autocomplete="name" placeholder="Nom et prénom"></div><div class="acts"><button class="b" id="pnX">Passer</button><button class="b main" id="pnOk">Continuer</button></div>`;dlg.showModal();
+ const done=v=>{dlg.close();if(v){try{localStorage.setItem("foyer-nom",v)}catch(x){}}res(v)};dlg.querySelector("#pnOk").onclick=()=>done(dlg.querySelector("#pnN").value.trim());dlg.querySelector("#pnX").onclick=()=>done("")})}
+views.photos=()=>`<h2>📷 Photos</h2><p class="meta" style="margin-top:-4px">Les photos partagées par les membres, classées par évènement. Pour en ajouter, ouvrez la page d’un évènement.</p><div id="phall"><p class="empty">Chargement des photos…</p></div>`;
+let _phAll=null;
+function paintAll(){const el=document.getElementById("phall");if(!el||cur!=="photos")return;const G=_phAll||[];
+ if(!G.length){el.innerHTML=`<p class="empty">Pas encore de photo. Ajoutez les vôtres depuis la page d’un évènement 📸</p>`;return}
+ el.innerHTML=G.map((g,gi)=>{const e=STATE.evenements.find(x=>x.id===g.ev),n=g.photos.length,sh=g.photos.slice(0,n>9?8:9);
+  return `<div class="pha"><button class="pha-h"${e?` data-open="${esc(e.id)}"`:""}><span><b>${esc(e?e.titre:g.nom)}</b><small>${e?esc(longDate(e.d))+" · ":""}${n} photo${n>1?"s":""}</small></span>${e?"<i>›</i>":""}</button><div class="phg">${sh.map((p,i)=>`<button data-pag="${gi}" data-pai="${i}" style="background-image:url('${phThumb(p.id)}')" aria-label="Photo ${i+1}"></button>`).join("")}${n>9?`<button class="phmore" data-pag="${gi}" data-pai="8">+${n-8}</button>`:""}</div></div>`}).join("")}
+function loadAllPhotos(){if(!PHOTOS_URL)return;fetch(PHOTOS_URL+"?ev=tout&_="+Date.now(),{credentials:"omit"}).then(r=>r.json()).then(r=>{if(r&&r.ok){const ord=g=>{const e=STATE.evenements.find(x=>x.id===g.ev);return e?e.d:""};_phAll=(r.evenements||[]).sort((a,b)=>ord(b).localeCompare(ord(a)))}paintAll()}).catch(()=>{const el=document.getElementById("phall");if(el&&!_phAll)el.innerHTML=`<p class="empty">Photos indisponibles pour le moment.</p>`})}
+main.addEventListener("click",ev=>{const b=ev.target.closest("[data-pag]");if(!b||!_phAll)return;const g=_phAll[+b.dataset.pag];if(!g)return;const e=STATE.evenements.find(x=>x.id===g.ev),i=+b.dataset.pai;
+ const v=document.getElementById("viewer");v.innerHTML=`<div class="vh"><b>📷 ${esc(e?e.titre:g.nom)}</b><button class="b" id="vx">Fermer</button></div>`+g.photos.map(p=>`<div><img class="vimg" loading="lazy" src="${phBig(p.id)}" alt="">${p.par?`<span class="vpar">📸 ${esc(p.par)}</span>`:""}</div>`).join("");
+ v.showModal();v.querySelector("#vx").onclick=()=>v.close();const t=v.querySelectorAll(".vimg")[i];if(t)setTimeout(()=>t.scrollIntoView({block:"start"}),60)});
 </script>
+
 </body></html>
